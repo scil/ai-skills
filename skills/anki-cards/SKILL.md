@@ -1,13 +1,13 @@
 ---
 name: anki-cards
 disable-model-invocation: true
-argument-hint: "[source=session|text|terms] [output=anki|md|tsv] [style=full|quick] [review=list|direct] [zh=no|yes] [english=normal|boost] [notes=ask|no|<path>] [deck=<name>] [out=<path>]"
-description: Turn newly-learned concepts/technology from a conversation (or a given term list) into English Anki flashcards (Chinese optional) — atomic Q&A + cloze + linking cards — and push them into Anki via the scripts in scripts/ (AnkiConnect), optionally with EN/ZH TTS audio. Also covers editing, re-voicing, and deleting existing cards. Use when the user wants to "做成 Anki 卡 / 复习卡片 / 把知识存进 Anki / 收录到 anki / 加音频". Personal skill; needs Anki open with the AnkiConnect add-on.
+argument-hint: "[source=session|text|terms] [focus=all|<kinds>] [output=anki|md|tsv] [style=full|quick] [review=list|direct] [zh=no|yes] [english=normal|boost] [notes=ask|no|<path>] [deck=<name>] [out=<path>]"
+description: Turn what a conversation taught (concepts, terms, commands and tool behavior, error meanings, pitfalls, decisions, procedures, English phrases), or a given term list, into English Anki flashcards (Chinese optional) — atomic Q&A + cloze + linking cards — and push them into Anki via the scripts in scripts/ (AnkiConnect), optionally with EN/ZH TTS audio. Also covers editing, re-voicing, and deleting existing cards. Use when the user wants to "做成 Anki 卡 / 复习卡片 / 把知识存进 Anki / 收录到 anki / 加音频". Personal skill; needs Anki open with the AnkiConnect add-on.
 ---
 
 # Anki cards
 
-Distill the concepts that are **new to the user** from a conversation into flashcards and, on confirmation, add them to Anki. Also works on a term list the user gives.
+Distill what is **new to the user** in a conversation into flashcards. The kinds of knowledge are listed under `focus` below, and concepts are only one of them. The skill adds the cards and, on confirmation, add them to Anki. Also works on a term list the user gives.
 
 ## Parameters
 
@@ -15,22 +15,37 @@ The parameters select the strategy for one run. They arrive as `key=value` words
 
 | Parameter | Values | Default |
 |---|---|---|
-| `source` | `session`: concepts from this conversation. `text`: only the text the user pasted or points to. `terms`: the term list that follows in the prompt. | `session` |
+| `source` | `session`: this conversation. `text`: only the text the user pasted or points to. `terms`: the term list that follows in the prompt. | `session` |
+| `focus` | `all`: every kind in the next table. Or a comma list of kinds, for example `focus=tools,errors`. | `all` |
 | `output` | `anki`: write to Anki through AnkiConnect. `md`: write `cards.md` and stop, so that the user runs `anki_add.py` later. `tsv`: write a TSV file for the Anki import dialog, and do not touch Anki. | `anki` |
 | `style` | `full`: the required anatomy and banner below. `quick`: one fact per card, an English question on the front, the English answer on the back. No banner, no code anatomy. | `full` |
 | `review` | `list`: show the candidate list and wait (Workflow step 5). `direct`: skip the candidate list. | `list` |
 | `zh` | `no`: English only. Each English vocabulary entry keeps its short Chinese gloss, because the audio script keys on it. `yes`: add the Chinese version under "Bilingual layout" below. With `style=quick`, `yes` adds one Chinese summary line to each back. | `no` |
-| `english` | `normal`: the card count and length rules below. `boost`: dense repetition for English learning. See "English boost" below. | `normal` |
+| `english` | `normal`: the card count and length rules below. `boost`: dense repetition for English learning. See "English boost" below. Works only with `style=quick`. | `normal` |
 | `notes` | `ask`: ask at the end. `no`: do not ask. A path: save the learning notes there without asking. | `ask` |
 | `deck` | A deck name. Used only with `output=anki` or `output=md`. | `ai-teach-me` |
 | `out` | The output file path for `output=md` or `output=tsv`. | `cards.md` or `anki-cards.tsv` in the working directory |
 
+The kinds of knowledge for `focus`:
+
+| Kind | What it collects | Card shape |
+|---|---|---|
+| `concepts` | Ideas and mechanisms: how a thing works and why. | The required anatomy below. |
+| `glossary` | Technical terms and acronyms, with the terms that people confuse with them. | A reversed card: term on one side, meaning in this context on the other. |
+| `tools` | Commands, flags, configuration keys, and how a tool, shell or editor behaves. | Front: the task. Back: the command with placeholders, and one line on why it works. |
+| `errors` | What an error message meant, its real cause, and the fix. | Front: the error text, shortened, in its situation. Back: the cause and the fix. |
+| `pitfalls` | Failed attempts: why the attempt looked right, and the signal that steers away from it. | Front: the tempting approach. Back: why it fails and what to do instead. |
+| `decisions` | Trade-offs and rules for a choice between options. | Front: the choice. Back: the rule, and the condition that flips it. |
+| `procedures` | Short multi-step tasks that will come back. | Front: the goal. Back: the steps in order, three to five at most. Split a longer task. |
+| `english` | English words and phrases from the conversation that are new to the user, technical or not. | A Q&A card that uses the phrase in a full sentence on both sides. |
+
 Rules that no parameter changes:
 
 - The no-redundancy rule applies to every style.
+- `style=full` and `english=boost` must not go together, because the full anatomy does not fit a boost card. If the prompt gives `english=boost` and no `style`, use `style=quick`. If the prompt gives both `style=full` and `english=boost`, say that they conflict and ask which one to drop. Do not start before the user answers.
 - `review=direct` skips only the candidate list. Before a write to the real Anki, the `--dry-run` confirmation of step 7 always runs.
 - With `zh=no`, the no-Chinese rule wins over any older rule below that asks for Chinese text, except the vocabulary gloss.
-- A TSV file starts with two header lines, `#separator:tab` and `#columns:Front<TAB>Back` (a real tab character in place of `<TAB>`). A field must not contain a tab or a newline: use `<br>` for a line break.
+- A TSV file starts with these header lines, one per line: `#separator:tab`, `#html:true`, `#notetype:问答题`, `#deck:<deck>`, `#tags:<space-separated tags>`, `#columns:正面<TAB>背面` (a real tab character in place of `<TAB>`). The `#columns` names must be the note type's real field names, never `Front`/`Back`. A field must not contain a tab or a newline: use `<br>` for a line break. After the user imports the file, run the import check in "Gotchas".
 
 ## Tooling
 All Anki operations go through the Python scripts in `scripts/` (docs + file formats:
@@ -86,11 +101,11 @@ writing. `anki.ps1` (skill root) is the legacy PowerShell helper — do not use 
 ## Workflow
 The parameters decide which steps run. `style=quick` replaces the anatomy of step 2 with the quick format and skips step 3. `review=direct` skips step 5. `output=tsv` writes the TSV file in place of steps 6 to 8. `output=md` stops after step 6. `notes` sets step 9.
 
-1. **Pick** genuinely-new, worth-understanding concepts; skip what the user clearly knows / pure project trivia. Look past the final question: terms, tool behavior and the meaning of error messages met along the way count too. Merge closely-related (e.g. NFC/NFKC). Order shallow→deep. If nothing is worth a card, say so and stop.
+1. **Pick** items that are new to the user and worth keeping, of the kinds that `focus` names. Skip what the user clearly knows, and pure project trivia. Look past the final question: scan the whole conversation for each kind. Merge closely-related (e.g. NFC/NFKC). Order shallow→deep. If nothing is worth a card, say so and stop.
 2. **Atomic cards** — build every technical card with the required anatomy below, kept short (see "Short cards"). Split one concept into several small notes, but keep enough background on each note for it to stand alone months later. Lead with the situation, not the term.
 3. **Linking cards (必做)** — comparison / relationship / structure / "one method, many uses" cards that connect a cluster; shared `::` tag (e.g. `unicode::skeleton`). A linking card must state a relation that **no single member card already states** — see the no-redundancy rule below.
 4. **Tags (every note)** — `ai-teach-me` (auto) + 1–3 `::`-hierarchy topic tags + the `lib::` tag from the stack-attribution rule below; lowercase-kebab, ≤5 per note, reuse existing tags (`anki_info.py --tags` first).
-5. **Candidate list first.** Before you write any card text, show one line per planned card: question, card type, tags. Then wait. The user prunes the list in one round. Author only the cards that remain.
+5. **Candidate list first.** Before you write any card text, show one line per planned card: question, kind, card type, tags. Then wait. The user prunes the list in one round. Author only the cards that remain.
 6. **Author `cards.md`** (Write tool) in the Markdown cards format — front-matter for deck/model/shared
    tags, one `# ` heading per card, `## 正面` / `## 背面` (or `## 文字` / `## 背面额外`) sections, code
    in fenced blocks (the script escapes them). Start from `scripts/templates/card.md`.
@@ -172,6 +187,8 @@ forbids two cards with the same answer.
 
 ### English boost (only with `english=boost`)
 
+Boost runs only with `style=quick`. See the rules under "Parameters".
+
 The idea is dense repetition. A word that comes back many times, each time in a new sentence, is the word the user learns fastest. So the batch has more cards, and each card is shorter.
 
 1. Pick the key English words of the lesson first, usually five to ten. List them in the candidate list.
@@ -181,6 +198,9 @@ The idea is dense repetition. A word that comes back many times, each time in a 
 5. Use common words around the key words. Then the key word is the only new word in the sentence.
 6. Write for the ear. The user learns new words and phrases by listening, and the audio reads every field aloud. So use Q&A cards that say the key word on both sides: in the front sentence and again in the back. Write full spoken sentences. Keep symbols and code out of the sentences that carry a key word.
 7. Use few cloze cards. A cloze front hides the key word, so the user does not hear it there. Make at most one cloze card per key word, and only for a word that the user already heard on other cards.
+8. In the candidate list, end each line with the key words that the card carries, in parentheses: `What is a stale window? (stale window)`. Count each word before you write. A word in fewer than three lines needs another card.
+
+To boost cards that already exist, keep the old notes and add new ones. Splitting or rewriting an old note in place deletes or resets its review history. Work one tag cluster at a time (`anki_info.py --tags`, then the notes of one or two related topic tags). Tag every new card `english::boost`, so the user can filter or delete the batch. Start with one pilot cluster of 20 to 30 cards, and let the user review it in Anki before you size the next batches. Before the first cluster, check the deck's health: an empty back on a `问答题` note, or word tags such as `a` and `the`, means a broken import (see "Gotchas").
 
 The no-redundancy rule changes in one way. If their sentences teach different facts or contexts, two cards can recall the same key word. Two cards that ask the same fact are still duplicates. The "少而精" rule below does not apply to the card count in this mode.
 
@@ -306,6 +326,8 @@ Presets: `realtime_0` = 填空题 (both profiles), `realtime_1` = Yuan 问答题
 - **`anki_info.py --json` keys a note by `"id"`**, not AnkiConnect's `noteId`. Counting `"noteId"` in its
   output returns 0 and makes a successful add look lost (2026-10-20); count `"id": <id prefix>` or parse
   the JSON. Look at one note's raw output before writing a check against it.
+- **A TSV import can put the back text into the tags.** Observed 2026-10-24/25: 121 `问答题` notes came in with an empty `背面` and the back split into one tag per word (`a`, `the`, `中文：回归测试`). Tags are an unordered set, so the text cannot be rebuilt from them. The TSV header said `#columns:Front<TAB>Back`. *Speculation:* those names did not match `正面`/`背面`, and the import dialog mapped column 2 to Tags. Check after every TSV import: no `问答题` note in the batch has an empty back, and no note has a tag like `a`, `the` or `is`. Repair: match each note's front to the source TSV row, then run `anki_update.py --file repair.json`, where each entry holds `id`, the restored `fields.背面` (if the TSV had `#html:false`, HTML-escaped) and the full corrected `tags` list. A `tags` list in the file replaces all the note's tags.
+- **Compare tags case-insensitively.** Anki tags ignore case, and Anki keeps the spelling of a tag that already exists: adding `leafi::terms` stores `Leafi::terms` when a `Leafi` tag exists. A case-sensitive check after such a write reports false failures (2026-11-22: 16 of 121 "verified", in fact all 121).
 - **Match notes by their own text, not by tag**, when updating in bulk
   (`--query '"a distinctive phrase"'`) — a tag query can sweep in unrelated cards, and `added:1`
   also catches notes the user added by hand today. Prefer `--ids` from the add step's output.
