@@ -1,12 +1,36 @@
 ---
 name: anki-cards
 disable-model-invocation: true
-description: Turn newly-learned concepts/technology from a conversation (or a given term list) into bilingual (English-first) Anki flashcards — atomic Q&A + cloze + linking cards — and push them into Anki via the scripts in scripts/ (AnkiConnect), optionally with EN/ZH TTS audio. Also covers editing, re-voicing, and deleting existing cards. Use when the user wants to "做成 Anki 卡 / 复习卡片 / 把知识存进 Anki / 收录到 anki / 加音频". Personal skill; needs Anki open with the AnkiConnect add-on.
+argument-hint: "[source=session|text|terms] [output=anki|md|tsv] [style=full|quick] [review=list|direct] [zh=no|yes] [english=normal|boost] [notes=ask|no|<path>] [deck=<name>] [out=<path>]"
+description: Turn newly-learned concepts/technology from a conversation (or a given term list) into English Anki flashcards (Chinese optional) — atomic Q&A + cloze + linking cards — and push them into Anki via the scripts in scripts/ (AnkiConnect), optionally with EN/ZH TTS audio. Also covers editing, re-voicing, and deleting existing cards. Use when the user wants to "做成 Anki 卡 / 复习卡片 / 把知识存进 Anki / 收录到 anki / 加音频". Personal skill; needs Anki open with the AnkiConnect add-on.
 ---
 
 # Anki cards
 
 Distill the concepts that are **new to the user** from a conversation into flashcards and, on confirmation, add them to Anki. Also works on a term list the user gives.
+
+## Parameters
+
+The parameters select the strategy for one run. They arrive as `key=value` words: after the slash command (`/anki-cards output=tsv`), or anywhere in the prompt that names this skill. A parameter that is not given takes its default. If a value is not in the table, ask once before you start.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `source` | `session`: concepts from this conversation. `text`: only the text the user pasted or points to. `terms`: the term list that follows in the prompt. | `session` |
+| `output` | `anki`: write to Anki through AnkiConnect. `md`: write `cards.md` and stop, so that the user runs `anki_add.py` later. `tsv`: write a TSV file for the Anki import dialog, and do not touch Anki. | `anki` |
+| `style` | `full`: the required anatomy and banner below. `quick`: one fact per card, an English question on the front, the English answer on the back. No banner, no code anatomy. | `full` |
+| `review` | `list`: show the candidate list and wait (Workflow step 5). `direct`: skip the candidate list. | `list` |
+| `zh` | `no`: English only. Each English vocabulary entry keeps its short Chinese gloss, because the audio script keys on it. `yes`: add the Chinese version under "Bilingual layout" below. With `style=quick`, `yes` adds one Chinese summary line to each back. | `no` |
+| `english` | `normal`: the card count and length rules below. `boost`: dense repetition for English learning. See "English boost" below. | `normal` |
+| `notes` | `ask`: ask at the end. `no`: do not ask. A path: save the learning notes there without asking. | `ask` |
+| `deck` | A deck name. Used only with `output=anki` or `output=md`. | `ai-teach-me` |
+| `out` | The output file path for `output=md` or `output=tsv`. | `cards.md` or `anki-cards.tsv` in the working directory |
+
+Rules that no parameter changes:
+
+- The no-redundancy rule applies to every style.
+- `review=direct` skips only the candidate list. Before a write to the real Anki, the `--dry-run` confirmation of step 7 always runs.
+- With `zh=no`, the no-Chinese rule wins over any older rule below that asks for Chinese text, except the vocabulary gloss.
+- A TSV file starts with two header lines, `#separator:tab` and `#columns:Front<TAB>Back` (a real tab character in place of `<TAB>`). A field must not contain a tab or a newline: use `<br>` for a line break.
 
 ## Tooling
 All Anki operations go through the Python scripts in `scripts/` (docs + file formats:
@@ -60,18 +84,21 @@ writing. `anki.ps1` (skill root) is the legacy PowerShell helper — do not use 
   **Always an English voice** (the user is learning English); for text that may be entirely Chinese use `en-US-JennyMultilingualNeural`.
 
 ## Workflow
-1. **Pick** genuinely-new, worth-understanding concepts; skip what the user clearly knows / pure project trivia. Merge closely-related (e.g. NFC/NFKC). Order shallow→deep.
+The parameters decide which steps run. `style=quick` replaces the anatomy of step 2 with the quick format and skips step 3. `review=direct` skips step 5. `output=tsv` writes the TSV file in place of steps 6 to 8. `output=md` stops after step 6. `notes` sets step 9.
+
+1. **Pick** genuinely-new, worth-understanding concepts; skip what the user clearly knows / pure project trivia. Look past the final question: terms, tool behavior and the meaning of error messages met along the way count too. Merge closely-related (e.g. NFC/NFKC). Order shallow→deep. If nothing is worth a card, say so and stop.
 2. **Atomic cards** — build every technical card with the required anatomy below, kept short (see "Short cards"). Split one concept into several small notes, but keep enough background on each note for it to stand alone months later. Lead with the situation, not the term.
 3. **Linking cards (必做)** — comparison / relationship / structure / "one method, many uses" cards that connect a cluster; shared `::` tag (e.g. `unicode::skeleton`). A linking card must state a relation that **no single member card already states** — see the no-redundancy rule below.
 4. **Tags (every note)** — `ai-teach-me` (auto) + 1–3 `::`-hierarchy topic tags + the `lib::` tag from the stack-attribution rule below; lowercase-kebab, ≤5 per note, reuse existing tags (`anki_info.py --tags` first).
-5. **Author `cards.md`** (Write tool) in the Markdown cards format — front-matter for deck/model/shared
+5. **Candidate list first.** Before you write any card text, show one line per planned card: question, card type, tags. Then wait. The user prunes the list in one round. Author only the cards that remain.
+6. **Author `cards.md`** (Write tool) in the Markdown cards format — front-matter for deck/model/shared
    tags, one `# ` heading per card, `## 正面` / `## 背面` (or `## 文字` / `## 背面额外`) sections, code
    in fenced blocks (the script escapes them). Start from `scripts/templates/card.md`.
-6. **Confirm before writing** — this writes to the user's REAL Anki. Run
+7. **Confirm before writing** — this writes to the user's REAL Anki. Run
    `anki_add.py --file cards.md --dry-run` (validates field names against the model and shows each
    card's first line), show the user the candidate cards (front/back or cloze + tags), then write.
-7. **Write** — `anki_add.py --file cards.md` (`--audio` only per "Two ways to get audio"). Report the new ids and `anki_info.py --stats`.
-8. **Learning notes** — optionally also save the human-readable cards to a notes file for the user (ask path). Do NOT put these in the agent memory system (that's for the agent's own working context).
+8. **Write** — `anki_add.py --file cards.md` (`--audio` only per "Two ways to get audio"). Report the new ids and `anki_info.py --stats`.
+9. **Learning notes** — at the end, ask whether to also save the human-readable cards to a notes file, and ask for the path. Do NOT put these in the agent memory system (that's for the agent's own working context).
 
 ## Style & quality
 
@@ -109,7 +136,9 @@ cards" below):
 8. **One-sentence memory hook** — end with the smallest accurate sentence worth recalling, headed
    `Memory line:` (EN) / `记忆句：` (ZH).
 
-### Bilingual layout (必做): English first, Chinese right after
+### Bilingual layout (only with `zh=yes`): English first, Chinese right after
+
+With `zh=no` (the default), write the English parts only and skip this section. The vocabulary gloss is the one exception.
 
 The user is learning English alongside the subject. Every section of a card is written **in English
 first, then its Chinese version immediately after**, using this HTML convention (the audio script
@@ -140,6 +169,20 @@ on the next card, in a new sentence, is how the user learns the English — so r
 words in each card's question, answer and memory line. Teach a term's vocabulary entry once, then
 just use it. This is repetition of *words*, not of *answers*: the no-redundancy rule below still
 forbids two cards with the same answer.
+
+### English boost (only with `english=boost`)
+
+The idea is dense repetition. A word that comes back many times, each time in a new sentence, is the word the user learns fastest. So the batch has more cards, and each card is shorter.
+
+1. Pick the key English words of the lesson first, usually five to ten. List them in the candidate list.
+2. Make every card short. The front is one sentence. The back is one to three sentences. If the point needs code, add one small code block.
+3. Put each key word in at least three cards, each time in a different sentence and a different role: in a question, in an answer, in a memory line.
+4. Make many cards. Two or three times the `english=normal` count is normal.
+5. Use common words around the key words. Then the key word is the only new word in the sentence.
+6. Write for the ear. The user learns new words and phrases by listening, and the audio reads every field aloud. So use Q&A cards that say the key word on both sides: in the front sentence and again in the back. Write full spoken sentences. Keep symbols and code out of the sentences that carry a key word.
+7. Use few cloze cards. A cloze front hides the key word, so the user does not hear it there. Make at most one cloze card per key word, and only for a word that the user already heard on other cards.
+
+The no-redundancy rule changes in one way. If their sentences teach different facts or contexts, two cards can recall the same key word. Two cards that ask the same fact are still duplicates. The "少而精" rule below does not apply to the card count in this mode.
 
 Pure vocabulary, hard-fact Cloze, and linking cards may omit broken/fixed code only when code would
 be artificial, but they still need scope, enough background to stand alone, plain-language
