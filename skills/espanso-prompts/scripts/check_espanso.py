@@ -1,7 +1,8 @@
 """Check Espanso prompt match files before asking the user to try them.
 
 Reports: YAML that fails to parse; a trigger that ends with another trigger while lacking
-left_word (typing the long one fires both); more than one $|$ cursor marker in a match;
+left_word (typing the long one fires both); a trigger that is a prefix of another (the long
+one never fires); more than one $|$ cursor marker in a match;
 an underscore-prefixed file that no other match file imports (Espanso skips it); a line of
 DUP_MIN or more characters repeated across matches (shared text belongs in a global var);
 more than TAIL_MAX characters after $|$ once echo global vars are expanded (Espanso reaches
@@ -53,6 +54,10 @@ def main():
         for long_, lf, lm in matches:
             if long_ != short and long_.endswith(short) and not (sm.get("left_word") or sm.get("word")):
                 problems.append(f"typing {long_!r} ({lf}) also fires {short!r} ({sf}); add left_word: true to {short!r}")
+    for short in sorted({t for t, _, _ in matches}):
+        for long_ in sorted({t for t, _, _ in matches}):
+            if long_ != short and long_.startswith(short):
+                problems.append(f"{short!r} is a prefix of {long_!r}: Espanso fires {short!r} first, so {long_!r} never fires; rename one")
 
     seen = {}
     for t, f, m in {id(m): (t, f, m) for t, f, m in matches}.values():  # once per match, not per trigger
