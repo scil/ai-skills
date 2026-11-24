@@ -56,6 +56,8 @@ codex review --uncommitted \
 - `sandbox_mode=read-only` is what blocks writes and git. Keep `approval_policy=never` rather than `on-request`: a non-interactive run auto-denies escalation instead of stalling on a prompt nobody can answer.
 - **After every run, check `git log --oneline -3` and `git status`** before trusting either.
 - Review a specific commit with `--commit <sha>` (works on a dangling commit, e.g. after `git reset --soft`). `--uncommitted` and a `[PROMPT]` argument are **mutually exclusive** — use `codex exec` for a scoped review with custom instructions.
+- Outside a Git repository, `codex exec` stops unless you add `--skip-git-repo-check`.
+- Do not ask Codex about very new versions or releases. It can decline or answer from old knowledge. Check a version with the package registry or the project's release page instead.
 - An invalid `-c` value aborts at config load in about a second, so trying a setting is cheap. `windows.sandbox` accepts only `elevated`/`unelevated`.
 - Keep one model (and one reviewer) for a whole loop unless the user names another; effort is the lever that pays, and swapping models mid-loop changes what "the last round said" means.
 
