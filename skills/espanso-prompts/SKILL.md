@@ -18,7 +18,7 @@ Pick the entry from the request, run its steps, then the shared steps **Write �
 
 ## Mine past sessions
 
-Scripts need Python 3.10+ and PyYAML. On Windows run them as `python -I -X utf8 …`: `-I` ignores `PYTHONIOENCODING`, so without `-X utf8` printing Chinese fails with `UnicodeEncodeError` (cp1252). Keep every output in the session scratchpad.
+Scripts need Python 3.10+ and PyYAML. On Windows run them as `python -I -X utf8 …`: `-I` ignores `PYTHONIOENCODING`, so without `-X utf8` printing Chinese fails with `UnicodeEncodeError` (cp1252). If the system Python has no PyYAML (`ModuleNotFoundError: No module named 'yaml'`), run the script through uv: `uv run --quiet --no-project --with pyyaml python -X utf8 <script> …`. Keep every output in the session scratchpad.
 
 - **M1. Extract.** `scripts/extract_prompts.py <out> [--claude DIR] [--codex DIR]`. Defaults: `~/.claude/projects` and `~/.codex/sessions`; pass `--claude` when the Claude config lives elsewhere (on this user's machine `E:\A\backup\link\.claude\projects`). It drops tool results, meta and compact-summary messages, system reminders, command tags and pasted blocks; dedupes by message id and by same text in the same minute (forked sessions copy their parent's messages under new ids). Codex prompts come from `event_msg` / `user_message` only; `response_item` also carries injected `AGENTS.md` text.
 - **M2. Read the noise for what it is.** Exact repeats are mostly acknowledgements (`ok`, `继续`, `commit`): too short to need a snippet. Prompts the agent itself wrote for a new session (start with `Repo <path> (read AGENTS.md first` or `In <repo>, …`) are recorded as user messages; discount them. A pasted review report (`[P1] …`, `发现 N 个问题`) is a real recurring intent: "act on these findings".

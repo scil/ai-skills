@@ -13,7 +13,8 @@ Hand-offs: a plan-review question or binding → [code-plan-review](../code-plan
 1. **One lesson, one home**, an owner that already exists; never a parallel doc tree. A lesson with a general shape and a project instance puts the shape in the general home and the instance in the project, linked, not copied.
 2. **Keep only what changes future behaviour.** Drop a one-off bug fixed with no pattern, what the repository's docs, code or git history already hold, and detail that matters only to this conversation.
 3. **Evidence over recollection.** After compaction, early detail survives only as a summary: take error text, commands and versions from terminal output, `git log`/`git diff` or the files; what cannot be re-checked is marked *speculation*.
-4. Everything written to a file is English. No secrets; commands carry placeholders.
+4. **An old lesson is a candidate, not a rule.** A lesson from an old log, note or other project is months out of date. Mark each one keep, replace (name the current skill or tool), optional, or re-check. If the answer depends on the project, give the paths and the condition for each. Merge each lesson into the section that owns it, never into a separate "from source X" section.
+5. Everything written to a file is English. No secrets; commands carry placeholders.
 
 ## Path
 
