@@ -551,6 +551,16 @@ A comparison with the owner's quality dimensions (Logseq page `d/quality-dimensi
 A three.js task app gained a room model, a batch input box and quick links in one session. Three defects were caught in design or before the first run, so none reached a person. The panel is rebuilt from a template on every sync pull. The new batch box holds a typed outline, and S1.5 asks where such a draft lives. The draft was kept in module state. A generic cleanup helper also freed the materials that every room shares: O1.3. A building-only cleanup now frees geometry and its own roof materials. New pick boxes inside a task card matched a broad selector, `input[type=checkbox]` in the active card. That selector bound the step-tick handler. O2.1 gains "a page selector" as an example. The selector was narrowed to the step list.
 一个 three.js 任务应用在一次会话里加了房间模型、批量输入框和快捷链接。三个缺陷在设计中或首次运行前被发现，没有影响到人。面板在每次同步拉取时按模板整块重建，而新批量框里有正在输入的大纲：S1.5 问这样的草稿放在哪里。草稿改存在模块状态里。一个通用清理函数会同时释放所有房间共享的材质：O1.3。现在用只属于建筑的清理，只释放几何体和它自己的屋顶材质。任务卡里新加的勾选框被勾选步骤处理器的宽选择器（当前卡内的 `input[type=checkbox]`）匹配到：O2.1 的例子加上"页面选择器"。选择器已收窄到步骤列表。
 
+## D2.1 in three.js: a flicker fix checked on the wrong property (2026-11-21, Task City roads) / D2.1 在 three.js 中：闪烁修复检查了错误的属性
+
+A footpath flickered at a sharp bend, most of all while the view rotated. The diagnosis was right: the strip folded over itself at the bend, and folded triangles shaded differently from the round joint at the same height. The first fix set every normal to point up, and a count of normals that did not point up found none. The person reported that it still flickered. The material was double-sided, and three.js turns the normal around for a triangle seen from its back, so the folded triangles still faced down. The fix and the check both addressed the normal attribute, and the renderer used the triangle's facing: D2.1. The second fix built each segment as its own rectangle facing up, and its check counted triangles that face down. A new binding file, `stacks/three.md`, holds the entry.
+一条人行道在急弯处闪烁，旋转视角时最明显。诊断是对的：条带在弯处自身折叠，折叠的三角形与同高度的圆形接头光照不同。第一次修复把所有法线设为朝上，检查朝上以外的法线数量为零。用户反馈仍在闪。材质是双面的，three.js 对从背面看到的三角形会翻转法线，所以折叠三角形仍然朝下。修复与检查都针对法线属性，而渲染器用的是三角形朝向：D2.1。第二次修复把每段画成独立的朝上矩形，检查改为统计朝下的三角形。新绑定文件 `stacks/three.md` 记录这一条。
+
+## D4.6, and web S7.2, three.js P4.1: defects that two research passes found (2026-11-24, Task City layouts) / D4.6，以及 web S7.2、three.js P4.1：两轮调研发现的缺陷
+
+A three.js task app gained three layouts and a token stylesheet in one session. Afterward, a claim check by source tier and a reference collection found defects that no review of the plan raised. The design document said that no raw color sat outside `:root`, and a grep found four: D4.6, a new node. A message with "Undo" hid after 10 seconds, and for a demolished task it was the only way back. The message region was created at the first message. Toggles showed their state with a class only. These three extend the web binding of S7.2. The overlay read the canvas rectangle for each marker in each frame: the three.js binding of P4.1.
+一个 three.js 任务应用在一次会话里加了三种布局和一份 token 样式表。之后，按来源等级做的核实和一份参考资料汇编发现了计划评审没有提出的缺陷。设计文档写着 `:root` 之外没有原始颜色值，而 grep 找到四处：D4.6，新节点。带“Undo”的提示 10 秒后消失，而对被拆除的任务来说它是唯一的恢复途径。提示区域在第一条提示出现时才创建。开关只用 class 表示状态。这三条扩充了 S7.2 的 web 绑定。浮层每帧为每个标记读取一次画布矩形：P4.1 的 three.js 绑定。
+
 ## How to maintain / 怎么维护
 
 See `references/maintain.md`.

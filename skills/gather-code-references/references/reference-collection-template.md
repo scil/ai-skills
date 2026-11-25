@@ -10,6 +10,7 @@ Use this as a shape, not a cage. Add, remove, rename, and expand sections to mat
 - Existing architecture:
 - Important constraints:
 - Known assumptions:
+- Project facts the findings use: number them (F1, F2, ...) from the code, and map each finding to a fact.
 
 ## Resource Dossiers
 
@@ -153,3 +154,11 @@ A failure mode no node names goes under "Outside the tree", as a candidate node.
 - Why it matters:
 - How to resolve:
 - Blocking level:
+
+### Pages not opened
+
+List each page that did not open, or that lacked the fact, apart from the open technical questions.
+
+- Page:
+- Fact wanted:
+- Source used in its place:

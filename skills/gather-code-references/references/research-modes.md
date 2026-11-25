@@ -51,6 +51,11 @@ Use for focused framework, language, library, or ecosystem work:
 - Mature open-source usage examples.
 - Dependency lists from mature projects in the ecosystem.
 - Known security, performance, and deployment guidance.
+- Version, release date, license, `engines` and peer ranges from the package registry endpoint (`registry.npmjs.org/<pkg>`). Archive state and last commit from the repository API. A release panel and a compatibility table often do not survive a text fetch.
+- Each candidate tool's `engines` and peer ranges compared with the local runtime (`node -v`).
+- For a web platform feature, the Baseline label and its date from two owner pages. Record a conflict between them.
+- If the installed version is the latest release, the default branch's migration notes for the next version, marked as pre-release.
+- For a lint or test tool, its default options. A default can switch off the rule that the project needs.
 
 For fast-moving frameworks, verify current facts instead of relying on memory.
 

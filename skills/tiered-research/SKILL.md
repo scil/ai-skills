@@ -26,6 +26,7 @@ Each research type has its own reference with its corpora, scope fields and trap
 - AI agents and LLMs (instruction files, prompting guidance, the skill format, agent behaviour, studies of agents): read [`references/ai-agents.md`](references/ai-agents.md).
 - Agent skills (finding skills for a task, comparing them, checking facts about one): read [`references/skills.md`](references/skills.md).
 - IT security (vulnerabilities, advisories, breaches, security tools, defence plans): read [`references/it-security.md`](references/it-security.md) before naming corpora.
+- UI design (accessibility rules, design system scales, interaction guidance, how a product or game arranges its interface): read [`references/ui-design.md`](references/ui-design.md).
 
 ## Paths
 

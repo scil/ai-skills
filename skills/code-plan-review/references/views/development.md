@@ -36,6 +36,7 @@ How the work and the code are organized: parallel workers, tests and checks, new
 - **D4.3** One place (a path, an address, a queue) is named twice because two parties see it from two viewpoints (a host path and a container path), and nothing checks they agree. Suggest: derive one name from the other, or a start-up check that names both when they differ.
 - **D4.4** A field named for a part (`recipientName`, `amount`) receives a composed value (a sentence, a formatted string). Suggest: the name states the contract, with one line per boundary saying who composes what.
 - **D4.5** A shared tool changes a default for one caller, and other callers relied on the old one without passing it. Suggest: list every caller and the value it relies on. A caller that relied on the old default passes it in the same change.
+- **D4.6** A document states a property of the code as a fact (no raw value outside the tokens, every caller passes the flag), and no command tests it. Suggest: beside the statement, name the command that tests it and its expected output, or state it as a goal.
 
 ### D5. Does the plan use or depend on a library, an SDK or platform behavior?
 

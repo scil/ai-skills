@@ -14,7 +14,8 @@ Turn external software resources into an open Markdown reference collection. The
    - Read project instructions such as `AGENTS.md`.
    - Inspect package files, lockfiles, entrypoints, tests, build scripts, docs, and existing architecture.
    - Identify actual versions from the repo or installed packages.
-   - Record project facts separately from assumptions.
+   - Record project facts separately from assumptions. Number the facts, so that a finding can name the fact it applies to.
+   - Test the rules that the project's own documents state against the code. An untested rule is an assumption.
 
 2. Classify the research mode:
    - Greenfield or full rewrite.

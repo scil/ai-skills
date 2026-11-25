@@ -55,6 +55,11 @@ The Code Image/Skills page in the user's Logseq graph compared about 33 image-ma
 - A README gave 75 templates, and the tree held 81.
 Logseq 图谱里的 Code Image/Skills 页面比较了约 33 个出图 skill。之后用户要求本 skill 也覆盖"搜索 skill"，因为搜索也是调研的一部分。经验写进 `references/skills.md`，并在 `SKILL.md` 加了通用的"调查候选"路径。经验包括：四个仓库的 README 许可证说法和 `LICENSE` 文件或 `package.json` 不一致；两个被列为 skill 的项目没有 `SKILL.md`；一个仓库改了名，旧版留在 `legacy` 分支；一个已停更并指向新仓库；一个仓库有两份 `SKILL.md`；README 说 75 个模板，目录树里有 81 个。同一批 skill 的安全检查属于 `ai-skill-audit` 的 Vet 路径，不在本 skill。
 
+## The UI design check (2026-11-22) / UI 设计核实
+
+A web app's design language file mapped each visual rule to a source, partly from memory. The "Verify claims" path checked 24 items on the owners' pages: 11 confirmed, 8 partly right, 1 contradicted, 4 not found. The lessons went into `references/ui-design.md`. A focus ring size was credited to level AA and belongs to level AAA. A time limit on an "Undo" message failed criterion 2.2.1, and the condition was in the Understanding page only. The Material Design 3 site returned nothing to a text fetch. Four game interface details had no owner page. Two doubts stated in the brief were wrong, and the report said so.
+一个 web 应用的设计语言文件把每条视觉规则对应到来源，部分凭记忆写成。用 "Verify claims" 路径在所有者页面上核实了 24 项：11 项确认，8 项部分正确，1 项被反驳，4 项未找到。经验写进 `references/ui-design.md`。焦点环尺寸被归到 AA 级，其实属于 AAA 级。带“Undo”的提示限时违反 2.2.1，而条件只写在 Understanding 页面里。Material Design 3 站点用文本抓取拿不到内容。四个游戏界面细节没有所有者页面。任务说明里写的两个怀疑是错的，报告如实指出。
+
 ## Boundaries / 边界
 
 `gather-code-references` collects third-party coding resources for an implementation; `derive-project-plan` turns references into project decisions; `project-docs` and `ai-skill-audit` carry sources registries built with this method and share the checker script. `ai-skill-audit` also vets a chosen skill before install. This skill owns the method of finding candidates, judging sources and registering them. The record of third-party skills is the catalog of the user's `skills-bank` project. On 2026-11-24 the user chose a one-way link. This skill and `ai-skill-audit` run the `bank` CLI (`find`, `add`, `verdict`). skills-bank never calls a skill. Before that, both sides did discovery, per-skill facts and search, and neither one named the other.
@@ -62,5 +67,5 @@ Logseq 图谱里的 Code Image/Skills 页面比较了约 33 个出图 skill。�
 
 ## How to maintain / 怎么维护
 
-Research types each have a reference file: `references/ai-agents.md` (the 2026-09-15 incident, split out of the general files on 2026-10-23), `references/it-security.md` and `references/skills.md` (2026-11-24). A new wrong-corpus incident or a scope field on which studies disagree goes into the matching type's file; only a rule true for every type goes into `source-tiers.md` or `verdict-protocol.md`. A new type gets its own file. Keep `SKILL.md` a router.
+Research types each have a reference file: `references/ai-agents.md` (the 2026-09-15 incident, split out of the general files on 2026-10-23), `references/it-security.md`, `references/skills.md` (2026-11-24) and `references/ui-design.md` (2026-11-24). A new wrong-corpus incident or a scope field on which studies disagree goes into the matching type's file; only a rule true for every type goes into `source-tiers.md` or `verdict-protocol.md`. A new type gets its own file. Keep `SKILL.md` a router.
 每种调研类型有自己的参考文件：`references/ai-agents.md`（2026-09-15 事故，2026-10-23 从通用文件中拆出）、`references/it-security.md` 和 `references/skills.md`（2026-11-24）。新的"查错语料"事故、研究之间新的分歧维度，写进对应类型的文件；只有对所有类型都成立的规则才写进 `source-tiers.md` 或 `verdict-protocol.md`。新类型新建文件。`SKILL.md` 只做路由。

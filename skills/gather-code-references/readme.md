@@ -74,3 +74,14 @@ A comparison with the owner's quality dimensions (Logseq page `d/quality-dimensi
 
 Each entry: date, the run that taught it, the lesson, and the file changed.
 每条：日期、来源运行、经验、修改的文件。
+
+- 2026-11-24. Run: UI coding references for Task City (Vite, three.js 0.187, plain CSS), written on 2026-11-22. Lessons and files:
+  2026-11-24。来源运行：Task City 的 UI 编码参考（Vite、three.js 0.187、原生 CSS），写于 2026-11-22。经验与文件：
+  - Registry and repository API endpoints gave version, date, license and maintenance facts that rendered pages did not. The local Node (24.14.1) was below the `engines` of stylelint 18.1.0. Two owner pages gave different Baseline dates for the Popover API. The installed three.js was the latest release, and the default branch already held notes for the next one. A lint plugin's default option let raw `rgba()` pass. File: `references/research-modes.md`, Stack-Specific Research.
+    包注册表和仓库 API 端点给出了渲染页面拿不到的版本、日期、许可证和维护状态。本机 Node（24.14.1）低于 stylelint 18.1.0 的 `engines` 要求。两个所有者页面给出的 Popover API Baseline 日期不同。已安装的 three.js 就是最新版，默认分支已有下一版的迁移说明。一个 lint 插件的默认选项放过了原始 `rgba()`。文件：`references/research-modes.md` 的 Stack-Specific Research。
+  - Numbered project facts turned references into defect findings. A page that did not open needs its own list. File: `references/reference-collection-template.md`.
+    给项目事实编号后，参考资料才变成了缺陷发现。打不开的页面需要单独列表。文件：`references/reference-collection-template.md`。
+  - The project's design file said that no raw color sat outside `:root`, and a grep found four. File: `SKILL.md`, step 1.
+    项目的设计文件写着 `:root` 之外没有原始颜色值，而 grep 找到四处。文件：`SKILL.md` 第 1 步。
+  - Failure modes went to `code-plan-review`: web S7.2, three.js P4.1 and the new node D4.6.
+    失败模式归入 `code-plan-review`：web S7.2、three.js P4.1 和新节点 D4.6。

@@ -12,8 +12,8 @@ Each entry: **shows up as** · **look for** · **fix**.
 - *Fix:* per changed route, state the status, the server-rendered content and the indexing tags. Keep public pages server-rendered. Move a URL with a 301 and update the sitemap. An AI-agent interface (for example MCP) exposing actions also passes L1.
 
 **S7.2 — a control only some people can use.**
-- *Look for:* a `div` or `span` with a click handler and no `role`, `tabindex` or key handler. An icon button with no `aria-label`. A hard-coded string beside translated ones. A fixed width with no media query.
-- *Fix:* use a native `button` or link. Give every control an accessible name. Route text through the translation layer. Check the smallest supported viewport and a keyboard-only pass (axe or a similar checker).
+- *Look for:* a `div` or `span` with a click handler and no `role`, `tabindex` or key handler. An icon button with no `aria-label`. A hard-coded string beside translated ones. A fixed width with no media query. A toggle or a tab that shows its state with a class only. A live region (`role="status"`, `aria-live`) that a script creates and fills in one step, which a screen reader can miss. A message that hides on a timer and holds the only path to an action, for example Undo (WCAG 2.2 criterion 2.2.1).
+- *Fix:* use a native `button` or link. Give every control an accessible name. State a toggle with `aria-pressed` and a tab with `aria-selected`. Put the empty live region in the page at load. Give a message with an action no time limit and a close button, or give the action a second path. Route text through the translation layer. Check the smallest supported viewport and a keyboard-only pass (axe or a similar checker).
 
 **S3.1 — a second Enter.**
 - *Shows up as:* a form submitted by Enter while a previous submit is in flight; disabling the button does not stop Enter in a text field unless the submit handler checks too.
