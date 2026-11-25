@@ -1,7 +1,7 @@
 ---
 name: tiered-research
 disable-model-invocation: true
-description: Research a question, verify a set of claims, or build the source base for a report or a skill, with sources ranked by authority tier and every verdict naming the corpus it searched. Use when asked to check whether claims are true, to critically absorb an article or a chat transcript, to find "the latest" on a topic, to compare studies that disagree, to write a report that cites sources, or to give a skill a sources registry with dates and fingerprints. Owns the method of judging and registering sources; collecting coding resources for an implementation is gather-code-references, and turning references into project decisions is derive-project-plan.
+description: Research a question, verify a set of claims, or build the source base for a report or a skill, with sources ranked by authority tier and every verdict naming the corpus it searched. Use when asked to check whether claims are true, to critically absorb an article or a chat transcript, to find "the latest" on a topic, to compare studies that disagree, to find and compare candidate tools or agent skills, to write a report that cites sources, or to give a skill a sources registry with dates and fingerprints. Owns the method of judging and registering sources; collecting coding resources for an implementation is gather-code-references, and turning references into project decisions is derive-project-plan.
 ---
 
 # Tiered research
@@ -17,12 +17,14 @@ Research whose output is a set of verdicts and a source table, not an impression
 5. **Splices are common.** A circulating sentence often joins a number from one study, a scope from another, and a rule of thumb from a guide. Pull the pieces apart and register each with its real source.
 6. **Dates are two columns.** `source-date` is what the source states (published, revised, version); `checked` is when you looked. An undated living page is written as such, never given a guessed date.
 7. **A table that stays in use carries its re-check date.** A source table that a living document keeps citing (a checklist's research appendix, a report that is updated) states `- Next re-check: <date>` in its header, and every row is checked again by then. A row reused before that date to back a new or changed claim is re-checked first when its `checked` is older than the registry's `gate-days`: 7 for fast-moving vendor facts (a tool's price, free tier, licence, maintenance, latest version), 30 for standards.
+8. **A price is the list price.** Quote the normal price a new customer pays. A launch, first-purchase or limited-time price goes beside it, labelled `promo`, with its end date or `end date not stated`. An estimate built on a promo price is wrong once the promo ends: a cost per minute first quoted at ¥16 became ¥25–50 at list prices.
 
 ## Domain references
 
 Each research type has its own reference with its corpora, scope fields and traps. Read the matching one before naming corpora; a question that spans two reads both. A new type gets its own file when its first incident teaches a corpus or trap the others lack.
 
-- AI agents and LLMs (instruction files, prompting guidance, skills, agent behaviour, studies of agents): read [`references/ai-agents.md`](references/ai-agents.md).
+- AI agents and LLMs (instruction files, prompting guidance, the skill format, agent behaviour, studies of agents): read [`references/ai-agents.md`](references/ai-agents.md).
+- Agent skills (finding skills for a task, comparing them, checking facts about one): read [`references/skills.md`](references/skills.md).
 - IT security (vulnerabilities, advisories, breaches, security tools, defence plans): read [`references/it-security.md`](references/it-security.md) before naming corpora.
 
 ## Paths
@@ -40,6 +42,14 @@ Each research type has its own reference with its corpora, scope fields and trap
 2. For each study, record scope fields before findings (`source-tiers.md` §2). Look for the study that disagrees before writing what "the research says".
 3. Report: what tier-1 sources say (and where they differ), what studies agree on, what they dispute and along which scope line, what is only reported. Numbers go in a table.
 4. Done when every sentence of the conclusion can be traced to a row of the source table, and no conclusion rests on a single tier-2 or tier-4 row.
+
+### Survey candidates (find, then compare)
+
+1. Write the need and the decision it serves. From the domain reference, list the discovery corpora that fit, with a query for each.
+2. Search each corpus and keep every hit with the corpus that returned it. Merge duplicates and resolve each hit to its own object (the repository, the product page).
+3. For each candidate, read the domain reference's facts from the object (tier 1). Record `source-date` and `checked`.
+4. Compare in one table that carries `- Next re-check:`. A candidate known only from a tier-4 mention stays in the table as "reported, no source found".
+5. Done when: the report names the corpora and queries. Each row has its tier-1 facts or a stated gap. The table has its re-check date.
 
 ### Build a sources registry for a skill
 

@@ -1,6 +1,6 @@
 # AI-agent research
 
-Read this when the question or the claims are about AI coding agents or LLMs: agent instruction files (`AGENTS.md`, `CLAUDE.md`), prompting guidance, skills, a model's or an agent's behaviour, studies of agents on software tasks. It adds agent-specific corpora, scope fields and traps to the general method; the tiers and verdicts stay as in `source-tiers.md` and `verdict-protocol.md`. Origin: the `ai-agents-md` research of 2026-09-15 (see `readme.md`).
+Read this when the question or the claims are about AI coding agents or LLMs: agent instruction files (`AGENTS.md`, `CLAUDE.md`), prompting guidance, the skill format, a model's or an agent's behaviour, studies of agents on software tasks. Finding and comparing third-party skills is `skills.md`. It adds agent-specific corpora, scope fields and traps to the general method; the tiers and verdicts stay as in `source-tiers.md` and `verdict-protocol.md`. Origin: the `ai-agents-md` research of 2026-09-15 (see `readme.md`).
 
 ## 1. Corpus by claim type
 

@@ -43,12 +43,24 @@ The same day the report became a framework-based checklist, and `it-security.md`
 On 2026-10-23 a review of this skill's fit moved the last two lessons, with the evidence column and the licensed-title rule, into the project's own `cs-checklist` skill: they are about building that checklist, not about judging sources. §3 now keeps only the verification of a framework's own content. The same review added principle 7, a re-check date for source tables that stay in use, because the appendices had no way to age out a "free and maintained" fact.
 2026-10-23 评估本 skill 是否合适后，后两条经验连同证据列、许可标题规则移入该项目自己的 `cs-checklist` skill：它们讲的是怎么建那份清单，而不是怎么判断来源。§3 现在只保留核实框架原文。同一次评估加了第 7 条原则：仍在使用的来源表要有复查日期，因为附录原先没有办法让"免费且在维护"这类事实过期。
 
+## The skills survey (2026-11-24) / skill 调研
+
+The Code Image/Skills page in the user's Logseq graph compared about 33 image-making skills. The user then asked that this skill also cover searching for skills, because search is part of research. The survey's lessons went into `references/skills.md`, and a general "Survey candidates" path went into `SKILL.md`. The security review of the same skills is the Vet path of `ai-skill-audit`, not this skill. The lessons were these:
+
+- In four repositories, the README licence claim disagreed with the `LICENSE` file or `package.json`.
+- Two listed "skills" had no `SKILL.md`.
+- One repository had a new name, and its old version stayed on a `legacy` branch.
+- One repository was deprecated and pointed to a successor.
+- One repository held two copies of its `SKILL.md`.
+- A README gave 75 templates, and the tree held 81.
+Logseq 图谱里的 Code Image/Skills 页面比较了约 33 个出图 skill。之后用户要求本 skill 也覆盖"搜索 skill"，因为搜索也是调研的一部分。经验写进 `references/skills.md`，并在 `SKILL.md` 加了通用的"调查候选"路径。经验包括：四个仓库的 README 许可证说法和 `LICENSE` 文件或 `package.json` 不一致；两个被列为 skill 的项目没有 `SKILL.md`；一个仓库改了名，旧版留在 `legacy` 分支；一个已停更并指向新仓库；一个仓库有两份 `SKILL.md`；README 说 75 个模板，目录树里有 81 个。同一批 skill 的安全检查属于 `ai-skill-audit` 的 Vet 路径，不在本 skill。
+
 ## Boundaries / 边界
 
-`gather-code-references` collects third-party coding resources for an implementation; `derive-project-plan` turns references into project decisions; `project-docs` and `ai-skill-audit` carry sources registries built with this method and share the checker script. This skill owns the judging and registering method only.
-`gather-code-references` 为实现收集编码资源；`derive-project-plan` 把参考变成项目决策；`project-docs` 与 `ai-skill-audit` 的来源表用本方法建、共用检查脚本。本 skill 只管判断与登记方法。
+`gather-code-references` collects third-party coding resources for an implementation; `derive-project-plan` turns references into project decisions; `project-docs` and `ai-skill-audit` carry sources registries built with this method and share the checker script. `ai-skill-audit` also vets a chosen skill before install. This skill owns the method of finding candidates, judging sources and registering them.
+`gather-code-references` 为实现收集编码资源；`derive-project-plan` 把参考变成项目决策；`project-docs` 与 `ai-skill-audit` 的来源表用本方法建、共用检查脚本。`ai-skill-audit` 还负责安装前检查（Vet）选中的 skill。本 skill 管找候选、判断来源和登记来源的方法。
 
 ## How to maintain / 怎么维护
 
-Research types each have a reference file: `references/ai-agents.md` (the 2026-09-15 incident, split out of the general files on 2026-10-23) and `references/it-security.md`. A new wrong-corpus incident or a scope field on which studies disagree goes into the matching type's file; only a rule true for every type goes into `source-tiers.md` or `verdict-protocol.md`. A new type gets its own file. Keep `SKILL.md` a router.
-每种调研类型有自己的参考文件：`references/ai-agents.md`（2026-09-15 事故，2026-10-23 从通用文件中拆出）和 `references/it-security.md`。新的"查错语料"事故、研究之间新的分歧维度，写进对应类型的文件；只有对所有类型都成立的规则才写进 `source-tiers.md` 或 `verdict-protocol.md`。新类型新建文件。`SKILL.md` 只做路由。
+Research types each have a reference file: `references/ai-agents.md` (the 2026-09-15 incident, split out of the general files on 2026-10-23), `references/it-security.md` and `references/skills.md` (2026-11-24). A new wrong-corpus incident or a scope field on which studies disagree goes into the matching type's file; only a rule true for every type goes into `source-tiers.md` or `verdict-protocol.md`. A new type gets its own file. Keep `SKILL.md` a router.
+每种调研类型有自己的参考文件：`references/ai-agents.md`（2026-09-15 事故，2026-10-23 从通用文件中拆出）、`references/it-security.md` 和 `references/skills.md`（2026-11-24）。新的"查错语料"事故、研究之间新的分歧维度，写进对应类型的文件；只有对所有类型都成立的规则才写进 `source-tiers.md` 或 `verdict-protocol.md`。新类型新建文件。`SKILL.md` 只做路由。

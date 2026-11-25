@@ -28,7 +28,7 @@ A console panel is a block with tabs of colored buttons. Each button runs one fi
 3. Interactive local HTML: put it in `<graph>/assets/` and embed it in a block with `<iframe data-src="../assets/x.html" style="width:100%;height:470px;border:0;"></iframe>`. Logseq keeps `<iframe>` and `data-*` through its sanitizer, but it never rewrites an iframe `src`: a relative `src` resolves against Logseq's own app folder, and it rewrites `../assets/` only in `custom.css`. A short script at the end of the main graph's `custom.js` sets `src` to `file:///<graph path>/assets/x.html`, with the path from `logseq.api.get_current_graph()`. Without that script, write an absolute `file:///` URL in `src`. Checked in OG 0.10.15: the frame loads, and its relative `<script src>` loads too.
    - The frame is a `file://` page like Logseq's own window, so it shares Logseq's `localStorage`. Prefix its keys (`gantt:`).
 4. Keep the page's data in a sibling `x-data.js` that sets `window.X = [ ...JSON... ]`, loaded with `<script src="x-data.js">`. A page opened from `file://` cannot `fetch` a JSON file, but a script tag loads. An agent then edits only the data file. If `window.X` is missing, show a visible error. Then a typo in the data does not leave a blank frame.
-5. To test the page outside Logseq, serve the folder: `python -m http.server 8765 --bind 127.0.0.1`. The Claude desktop browser pane shows a `file://` page as a `data:` snapshot, where relative scripts do not load. Stop the server after the test.
+5. To test the page outside Logseq, serve the folder on a free port: `python -m http.server 18766 --bind 127.0.0.1`. Ports 8000 and 8765 are often taken by other programs, so check the port first. The Claude desktop browser pane shows a `file://` page as a `data:` snapshot, where relative scripts do not load. Stop the server after the test.
 
 ## Edit a page file (OG)
 
@@ -37,6 +37,20 @@ A console panel is a block with tabs of colored buttons. Each button runs one fi
 3. For a large insert, a script that finds the anchor line by its text and splices in the new lines is safer than an Edit. Assert that the anchor matches once, and print the result with `cat -T` after the change.
 4. If the file changes on disk, Logseq reads it again. If the page is open with unsaved typing, Logseq can ask which version to keep. Close the page or stop typing before an agent edits it.
 5. Two graphs can share one name, for example an old graph whose folder is gone. If they do, do not give the user a `logseq://graph/<name>` link, because it can open the wrong graph. Tell the user to pick the graph by its path in All graphs, then open the page with Ctrl+K.
+6. Logseq often saves a page with no newline at the end of the file. An append then joins its first line to the last line of the page (`[[Claude Design]]- 模型一览`). Before you append, run `tail -c1 <file> | od -c`. If the last byte is not `\n`, write one first.
+7. To rename a page or move content to another page, do these steps:
+   - The file name holds the page name, with `___` for each `/`: `AI___Short Drama.md` is the page `AI/Short Drama`. Rename the file with `git mv`, so git keeps its history.
+   - Search `pages` and `journals` for `[[<old name>]]` and for links in prose (`[[<page>]] 里 <author>`), and change each one. Pass only the files that match (`rg -l`) to a script, because a list of every page file is too long for the shell.
+   - Move whole level-1 blocks with their children, and keep their `id::` lines. Then each `((uuid))` reference to a moved block still works.
+   - Do not move only an `id::` line to a new block while Logseq is open. Logseq writes the old `id::` back onto the old block, because a `((uuid))` still names it. The id is then in two files. Give the new block a fresh uuid, and point each `((uuid))` for the new block to it.
+   - Leave a pointer block on the old page, for example `已移到 [[<new page>]]： ((<uuid>))`.
+   - After the change, run `git diff --stat` and make sure that no file shows a whole-file rewrite. Logseq can need a re-index before the new page name shows everywhere.
+8. Keep one home for each list. A list of tools, models or resources lives on one page only, and every other page links to it. Do not copy the list.
+   - Before you add a table, search the graph for an existing list of the same items. If you find one, extend that list.
+   - To show a list on another page, give its block an `id::` and write `((<uuid>))` there, with one line that says where the list lives.
+   - Put a space before a `((<uuid>))` link. If the link touches the text before it (`表格：((<uuid>))`), Logseq does not show it as a link.
+   - A row in the home list that comes from a post says where the post is (`见 [[<page>]]`). It does not copy the post text.
+   - Example: the model table lives on the page `AI`. The page `LLM` keeps only `已移到 [[AI]] 的「模型一览」表格： ((<uuid>))`.
 
 ## custom.js
 
@@ -66,6 +80,8 @@ Screenshots do not show which block is in edit mode, or whether a block is drawn
 5. After the test, restart Logseq without the flag. Then make sure that the port is closed.
 
 Risk: while the port is open, any local program can run code in Logseq. Keep it open only for the test.
+
+If web images do not load but the shell downloads them, test the HTTP cache from inside Logseq. Run `fetch(url, {cache: 'no-store'})`, then `fetch(url)`. If only the cached request hangs, the disk cache is damaged. A force-close (`taskkill /F`) can cause this. Quit Logseq, rename `%APPDATA%\Logseq\Cache` (do not delete it), and start Logseq again. Logseq builds a new cache. Images always use the cache, so they hang for every website.
 
 Do not look for the editor with `document.querySelector('textarea')`. A rendered code block also contains a textarea.
 

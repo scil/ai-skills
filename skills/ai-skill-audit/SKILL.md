@@ -51,6 +51,16 @@ Read the `last-refresh` line at the top of [`references/sources.md`](references/
 3. Delete the fork; link the shared skill in the way the project links shared skills; update every reference to the fork (hook reason text, in-flight tasks) in the same commit; leave archived history alone.
 4. Done when: the harness lists the shared skill, no live reference names the fork, and the project doc holds every binding the fork held.
 
+### Vet a third-party skill (before install)
+
+1. Read the whole skill directory, not only `SKILL.md`: scripts, hooks and references too.
+2. Check four things and report each one:
+   - Writes outside its own folder: global instruction files (`CLAUDE.md`, `AGENTS.md`), memory, settings, hooks.
+   - License: the `LICENSE` file, not the README badge. Report a mismatch, a missing file, or a noncommercial or AGPL term.
+   - Self-triggering: a description or body that tells the agent to use the skill without being asked ("proactively", "always").
+   - Outbound data: cookies or sessions it uses, third-party proxies it sends URLs or text to, API keys it needs.
+3. Done when: each of the four checks has a finding or "none found", with the file and line that shows it.
+
 ### Refresh (sources)
 
 Procedure in [`references/refresh.md`](references/refresh.md): run the shared checker ([`project-docs/scripts/check-sources.ps1`](../project-docs/scripts/check-sources.ps1)) against this skill's `sources.md`, read only the sources whose fingerprint moved, search for vendor changes to the skill format since the last refresh, write the dated entry in [`references/changelog.md`](references/changelog.md), and *propose* edits for the user to accept. Disputes between sources are named with the tier of each side. Fingerprints and `last-refresh` update only after the user has seen the report.
