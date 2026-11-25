@@ -59,7 +59,9 @@ Read the `last-refresh` line at the top of [`references/sources.md`](references/
    - License: the `LICENSE` file, not the README badge. Report a mismatch, a missing file, or a noncommercial or AGPL term.
    - Self-triggering: a description or body that tells the agent to use the skill without being asked ("proactively", "always").
    - Outbound data: cookies or sessions it uses, third-party proxies it sends URLs or text to, API keys it needs.
-3. Done when: each of the four checks has a finding or "none found", with the file and line that shows it.
+3. If the skill is in the skills-bank catalog (`E:\GitHub\scil\skills-bank`), read its scan result first: `pnpm bank show <id>`. The scanner does not check the `LICENSE` file or self-triggering, so the four checks still apply.
+4. Report the findings to the user. If the user decides, record the decision: `pnpm bank verdict <id> <adopted|rejected> --reason "<Vet summary>"`. Only the user runs `pnpm bank install`.
+5. Done when: each of the four checks has a finding or "none found", with the file and line that shows it. If the user decided, the verdict is in the catalog.
 
 ### Refresh (sources)
 

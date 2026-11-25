@@ -49,7 +49,8 @@ Each research type has its own reference with its corpora, scope fields and trap
 2. Search each corpus and keep every hit with the corpus that returned it. Merge duplicates and resolve each hit to its own object (the repository, the product page).
 3. For each candidate, read the domain reference's facts from the object (tier 1). Record `source-date` and `checked`.
 4. Compare in one table that carries `- Next re-check:`. A candidate known only from a tier-4 mention stays in the table as "reported, no source found".
-5. Done when: the report names the corpora and queries. Each row has its tier-1 facts or a stated gap. The table has its re-check date.
+5. If the domain reference names a catalog, search it first. At the end, register each new candidate in it. For skills, the catalog is skills-bank (`references/skills.md` §5).
+6. Done when: the report names the corpora and queries. Each row has its tier-1 facts or a stated gap. The table has its re-check date. If the domain has a catalog, each new candidate is in it.
 
 ### Build a sources registry for a skill
 

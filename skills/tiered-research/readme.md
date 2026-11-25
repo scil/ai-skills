@@ -57,8 +57,8 @@ Logseq 图谱里的 Code Image/Skills 页面比较了约 33 个出图 skill。�
 
 ## Boundaries / 边界
 
-`gather-code-references` collects third-party coding resources for an implementation; `derive-project-plan` turns references into project decisions; `project-docs` and `ai-skill-audit` carry sources registries built with this method and share the checker script. `ai-skill-audit` also vets a chosen skill before install. This skill owns the method of finding candidates, judging sources and registering them.
-`gather-code-references` 为实现收集编码资源；`derive-project-plan` 把参考变成项目决策；`project-docs` 与 `ai-skill-audit` 的来源表用本方法建、共用检查脚本。`ai-skill-audit` 还负责安装前检查（Vet）选中的 skill。本 skill 管找候选、判断来源和登记来源的方法。
+`gather-code-references` collects third-party coding resources for an implementation; `derive-project-plan` turns references into project decisions; `project-docs` and `ai-skill-audit` carry sources registries built with this method and share the checker script. `ai-skill-audit` also vets a chosen skill before install. This skill owns the method of finding candidates, judging sources and registering them. The record of third-party skills is the catalog of the user's `skills-bank` project. On 2026-11-24 the user chose a one-way link. This skill and `ai-skill-audit` run the `bank` CLI (`find`, `add`, `verdict`). skills-bank never calls a skill. Before that, both sides did discovery, per-skill facts and search, and neither one named the other.
+`gather-code-references` 为实现收集编码资源；`derive-project-plan` 把参考变成项目决策；`project-docs` 与 `ai-skill-audit` 的来源表用本方法建、共用检查脚本。`ai-skill-audit` 还负责安装前检查（Vet）选中的 skill。本 skill 管找候选、判断来源和登记来源的方法。第三方 skill 的记录在用户的 `skills-bank` 项目 catalog 里。2026-11-24 用户选定单向关系：本 skill 和 `ai-skill-audit` 调用 `bank` CLI（`find`、`add`、`verdict`），skills-bank 从不调用 skill。在此之前，双方都做发现、记录事实和搜索，却互不提及。
 
 ## How to maintain / 怎么维护
 
