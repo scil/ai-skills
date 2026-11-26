@@ -8,6 +8,8 @@ A procedural skill for the content of one skill: what its description carries, w
 The skills material in `ai-docs-organizing` had two natures. The roster — which directories each harness scans, the four provenance classes, "the contract lists no skills", the Codex budget warning and the `skills-reserve` parking — is about the loading layer and stayed. The rest — the description is a trigger and nothing else; router body plus verbatim references; the no-op test; a word count is a guideline; folding a fork back — is about one `SKILL.md`, and needed what the roster material does not: a sources file with a refresh gate, because the skill format is vendor-specified (agentskills.io, Anthropic, OpenAI) and changing. Moving ~600 words between files would not have justified a new always-loaded description; the refresh machinery does.
 `ai-docs-organizing` 里的 skills 内容有两种性质。花名册——各壳扫哪些目录、四种来源类别、"契约不列 skill"、Codex 的预算警告与 `skills-reserve` 停放——属于加载层，留下。其余——description 只是触发条件；路由器正文加原文 references；空指令测试；词数只是参考；fork 并回——属于单个 `SKILL.md`，并且需要花名册内容不需要的东西：带刷新门的来源文件，因为 skill 格式由厂商规定（agentskills.io、Anthropic、OpenAI）且在变。只是在文件间搬 600 词不值得多付一条常驻 description；刷新机制才值得。
 
+Re-checked 2026-11-26, when `ai-agents-md`, `ai-docs-organizing` and `docs-maintainer` had merged into `project-docs`: the split stays. Both skills take arguments instead, and each sends a path that is not its object to the other (`project-docs/readme.md`, the merge section).
+
 ## Old section → new home / 新旧映射
 
 | Was | Now |

@@ -12,6 +12,7 @@ Owner decisions:
 - No stub directories under the old names. A stub is one more skill in every roster. The junctions in the projects point to the new name.
 - Content that most runs need stays in `SKILL.md`: the principles, the loading model, the refresh gate and the path index. A run takes one path, so the steps of each path live in `references/paths/`.
 - Registries with different subject areas stay separate: `sources-instruction-file.md` and `sources-docs-system.md`, each with its own changelog. A gap in days only is not a reason for two rules: both use `gate-days: 30`, and the script default is 30. The tier table exists once, in `references/refresh/refresh.md`.
+- 2026-11-26: `ai-skill-audit` stays a separate skill, not merged in. It owns one `SKILL.md` with its own principles and its own vendor-format registry; both skills are slash-command only, so a merge saves no always-loaded bytes, and one 20 KB router would bury steps. Instead the `## Arguments` table routes by the path given: a `SKILL.md` goes to `ai-skill-audit`, a harness config to `ai-harness`, the rest to this skill's paths.
 
 The plan and the rule-by-rule checklist of the merge were deleted after the merge. Read them from git history: `git show cc2a197:plans/merge-docs-skills.md` and `git show cc2a197:plans/merge-docs-skills-checklist.md`. Old changelog entries keep the old names, because they are history.
 

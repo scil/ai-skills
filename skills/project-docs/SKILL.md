@@ -1,6 +1,7 @@
 ---
 name: project-docs
 disable-model-invocation: true
+argument-hint: "[<path>] [create|review|update|audit|adopt|garden|refresh]"
 description: Create, review, organize or maintain the documents AI coding agents read in a project — the instruction file (AGENTS.md for Codex and the cross-tool standard, CLAUDE.md for Claude Code, root or nested), what each harness loads (skills, hooks, per-agent memory, byte budgets), and every other durable fact (plans, ADRs, specs, generated docs). Use when a repo has no instruction file or /init proposes one, when an agent repeats a mistake that "should be in AGENTS.md" or misses a rule that is written down, when slimming an instruction file or a hot doc, when a second harness joins a repo, when deciding whether a rule belongs in the file, a hook, a linter or a skill, when deciding where a fact belongs or scaffolding docs/, when reviewing a change for documentation impact, when auditing docs for staleness, or when its sources may have changed (every run first checks a refresh gate).
 ---
 
@@ -35,6 +36,21 @@ Two registries, one per subject area: [`references/refresh/sources-instruction-f
 ## Source and symptom — fix both
 
 A stale sentence, a duplicated fact, a regrowing section is a **symptom** of a producer still running: a rule, a generator, a hook's nudge, a memory, or an event nobody propagated. In one change: **name the producer** (`git log -S`, `git grep` every store); **fix it where first written and in every copy**, or it re-propagates; **fix the existing instances**; **add a guard** where one can exist; **record the trace** — *commit · rule · copies touched · guard*. Commands and known sources: [`references/loading/process.md`](references/loading/process.md) §7; worked example: [`readme.md`](readme.md), the ai-docs-organizing part.
+
+## Arguments
+
+`[<path>] [<job>]`, from the slash command or the invoking prompt; either may be missing. The path picks the object, the job picks the path in the table below.
+
+| Path given | Object | Default job |
+|---|---|---|
+| `AGENTS.md`, `CLAUDE.md`, at any level | the instruction file | `review` |
+| a repository root, `.claude/`, `.codex/`, an agent memory folder | the loading system | `audit` |
+| `docs/`, a plan, an ADR, a spec, a generated doc, the ownership map | every other durable fact | `garden`; `update` when the run follows a change |
+| a `SKILL.md` or a skill folder | not this skill: follow ai-skill-audit with the same job | its `review` |
+| a harness config (`settings.json`, Codex `config.toml`) | not this skill: follow ai-harness | its review |
+| none | the current repository | the object the request names; if none, ask |
+
+Jobs: `create`, `review`, `update` for the instruction file; `audit` for the loading system; `adopt`, `create`, `update`, `garden` for the docs system; `refresh` for this skill's sources, with no path. A job the object does not have: say so, name its jobs, and stop.
 
 ## Paths
 
