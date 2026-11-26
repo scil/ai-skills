@@ -4,6 +4,8 @@
 # plus  -PathB64 / -PageB64  (base64 of UTF-8 text) for 'ste-lint' and 'panel-check', and  -Registry <name>  for 'src-check'.
 # A 'p-<name>' key copies the Espanso prompt ",,<name>" to the clipboard (copy_prompt.py). The other keys run checks;
 # the 'ctx-<check>' keys run context-audit.ps1 (tab 上下文清理), which writes its reports only under data/ (git-ignored).
+# 'call-docs' / 'call-skill' copy a skill call with arguments ("/project-docs <path> <job>", "$ai-skill-audit <job> <skill>"),
+# from  -Job <job> -Agent claude|codex -TargetB64 <base64>.
 # Every key only reads, reports, or copies. No key commits, installs, or rewrites a registry (check-sources -Update stays manual).
 param(
     [Parameter(Mandatory = $true)][string]$Button,
@@ -11,9 +13,14 @@ param(
     [string]$PathB64 = '',
     [string]$Page = '',
     [string]$PageB64 = '',
-    [string]$Registry = ''
+    [string]$Registry = '',
+    [string]$Job = '',
+    [string]$Agent = 'claude',
+    [string]$Target = '',
+    [string]$TargetB64 = ''
 )
 $ErrorActionPreference = 'Stop'
+if ($TargetB64) { $Target = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($TargetB64)) }
 if ($PathB64) { $Path = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($PathB64)) }
 if ($PageB64) { $Page = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($PageB64)) }
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -103,6 +110,22 @@ switch ($Button) {
             Write-Output ("{0,-17} {1}" -f $name, $line)
         }
         Write-Output "$due registr(y/ies) due for a refresh."
+        exit 0
+    }
+    { $_ -in 'call-docs', 'call-skill' } {  # copy a skill call with arguments; the argument tables live in each SKILL.md
+        $skill, $jobs = if ($Button -eq 'call-docs') { 'project-docs', @('create', 'review', 'update', 'audit', 'adopt', 'garden', 'refresh') }
+                        else { 'ai-skill-audit', @('review', 'grow', 'rebuild', 'fold', 'vet', 'eval', 'refresh') }
+        if ($Job -and $jobs -notcontains $Job) { Write-Output "[X] Job must be one of: $($jobs -join ', ')"; exit 1 }
+        if ($Agent -notin 'claude', 'codex') { Write-Output '[X] Agent must be claude or codex'; exit 1 }
+        $Target = $Target.Trim()
+        if ($Target.Length -gt 1000 -or $Target -match '[\x00-\x1f]') { Write-Output '[X] Target must be one line of at most 1000 characters.'; exit 1 }
+        if ($Button -eq 'call-skill' -and -not $Target -and $Job -ne 'refresh') { Write-Output '[X] Name the skill (and, for grow, the incident after it).'; exit 1 }
+        # project-docs takes [<path>] [<job>]; ai-skill-audit takes [<job>] <skill> [incident].
+        $words = if ($Button -eq 'call-docs') { @($Target, $Job) } else { @($Job, $Target) }
+        $prefix = if ($Agent -eq 'codex') { '$' } else { '/' }
+        $text = (@("$prefix$skill") + ($words | Where-Object { $_ })) -join ' '
+        Set-Clipboard -Value $text
+        Write-Output "Copied: $text"
         exit 0
     }
     { $_ -in 'ctx-gate', 'ctx-size', 'ctx-mem', 'ctx-links', 'ctx-forks' } {  # context-audit.ps1: read-only checks of the AI context files
