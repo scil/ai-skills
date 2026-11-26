@@ -2,7 +2,8 @@
 # Every console button runs this one file with a key. Each key runs one fixed command, and an unknown key runs nothing.
 # Logseq: the panel in the block "my AI coding workflow" on the page "ai-coding" sends  -Button <key>,
 # plus  -PathB64 / -PageB64  (base64 of UTF-8 text) for 'ste-lint' and 'panel-check', and  -Registry <name>  for 'src-check'.
-# A 'p-<name>' key copies the Espanso prompt ",,<name>" to the clipboard (copy_prompt.py). The other keys run checks.
+# A 'p-<name>' key copies the Espanso prompt ",,<name>" to the clipboard (copy_prompt.py). The other keys run checks;
+# the 'ctx-<check>' keys run context-audit.ps1 (tab 上下文清理), which writes its reports only under data/ (git-ignored).
 # Every key only reads, reports, or copies. No key commits, installs, or rewrites a registry (check-sources -Update stays manual).
 param(
     [Parameter(Mandatory = $true)][string]$Button,
@@ -52,7 +53,7 @@ function Find-SteLint {
 }
 
 switch ($Button) {
-    { $_ -in 'p-newapp', 'p-borrow', 'p-research', 'p-planopt', 'p-naming', 'p-planpolish', 'p-planreview', 'p-proto', 'p-fix', 'p-go', 'p-review', 'p-codexloop', 'p-gcb', 'p-gca', 'p-commitskip', 'p-main', 'p-clean', 'p-archive', 'p-harvest', 'p-doc-update', 'p-doc-rebuild', 'p-agents', 'p-readme', 'p-note', 'p-logbtn', 'p-skrev', 'p-skgrow', 'p-skrebuild', 'p-skfold', 'p-skrefresh', 'p-hnset', 'p-hnrev', 'p-pmtrev', 'p-pmtmine', 'p-pmtsess', 'p-pmtadd', 'p-handoff', 'p-cclean', 'p-mkscoop', 'p-exanalogy', 'p-exganalogy', 'p-exlayers', 'p-extrace', 'p-exlocate', 'p-exdraw', 'p-exseq', 'p-exfulldraw', 'p-exsocratic', 'p-exteachback', 'p-cn', 'p-exterm', 'p-anki', 'p-akse', 'p-aken', 'p-akmd', 'p-aktsv', 'p-akterm' } {
+    { $_ -in 'p-newapp', 'p-borrow', 'p-research', 'p-planopt', 'p-naming', 'p-planpolish', 'p-planreview', 'p-proto', 'p-fix', 'p-go', 'p-review', 'p-codexloop', 'p-gcb', 'p-gca', 'p-commitskip', 'p-main', 'p-clean', 'p-archive', 'p-harvest', 'p-doc-update', 'p-doc-rebuild', 'p-agents', 'p-readme', 'p-note', 'p-logbtn', 'p-skrev', 'p-skgrow', 'p-skrebuild', 'p-skfold', 'p-skrefresh', 'p-hnset', 'p-hnrev', 'p-pmtrev', 'p-pmtmine', 'p-pmtsess', 'p-pmtadd', 'p-handoff', 'p-cclean', 'p-mkscoop', 'p-exanalogy', 'p-exganalogy', 'p-exlayers', 'p-extrace', 'p-exlocate', 'p-exdraw', 'p-exseq', 'p-exfulldraw', 'p-exsocratic', 'p-exteachback', 'p-cn', 'p-exterm', 'p-anki', 'p-akse', 'p-aken', 'p-akmd', 'p-aktsv', 'p-akterm', 'p-ctxmem', 'p-ctxagents', 'p-ctxload', 'p-ctxgarden' } {
         # Copy the Espanso prompt of the trigger ",,<name>" to the clipboard. The Espanso file stays the only source.
         $trigger = ',,' + $Button.Substring(2)
         $out = Join-Path ([IO.Path]::GetTempPath()) "ai-skills-prompt-$PID.txt"
@@ -103,6 +104,10 @@ switch ($Button) {
         }
         Write-Output "$due registr(y/ies) due for a refresh."
         exit 0
+    }
+    { $_ -in 'ctx-gate', 'ctx-size', 'ctx-mem', 'ctx-links', 'ctx-forks' } {  # context-audit.ps1: read-only checks of the AI context files
+        & (Join-Path $PSScriptRoot 'context-audit.ps1') -Check $Button.Substring(4)
+        Done
     }
     'src-check' {  # fingerprint one registry's sources; reads the network, rewrites nothing
         if (-not $registries.ContainsKey($Registry)) { Write-Output "[X] Registry must be one of: $($registries.Keys -join ', ')"; exit 1 }
