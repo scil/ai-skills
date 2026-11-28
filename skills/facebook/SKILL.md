@@ -23,7 +23,7 @@ Change a live post or listing only after the owner approves the exact text. Keep
 
 1. Open the post URL in a new pane tab with `preview_start`. Do not use the owner's own tab, because the owner can be in Messenger there.
 2. Open the editor and put the caret after an anchor sentence: [`references/facebook-editor.md`](references/facebook-editor.md) → "Open the editor" and "Place the caret".
-3. Type the new text with the `computer` tool. Enter twice starts a new paragraph. Enter once starts a new line in the same paragraph, for a numbered list. The editor does not turn "1." into a list. If the post uses curly quotes (’ “ ”), type curly quotes.
+3. To replace a phrase, select it with the `__sel` helper in the same reference. Type the new text with the `computer` tool. Enter twice starts a new paragraph. Enter once starts a new line in the same paragraph, for a numbered list. The editor does not turn "1." into a list. If the post uses curly quotes (’ “ ”), type curly quotes.
 4. Read the editor text around the anchor, and make sure that it is the approved text.
 5. Save: [`references/facebook-editor.md`](references/facebook-editor.md) → "Save".
 6. Done: the editor is closed, and the "Compare the live text" path passes.
@@ -50,3 +50,13 @@ Change a live post or listing only after the owner approves the exact text. Keep
 3. Write the item first, then the pickup place, then any program or campaign text.
 4. Name a public place or a rough location, such as an intersection. Never a home address.
 5. Done: each listing has a title, a price, a category, a condition, a description and a photo. The owner approved the text.
+
+### Post or edit a Marketplace listing
+
+1. Get the owner's yes on the exact listing text. Then fill in the form: [`references/marketplace-form.md`](references/marketplace-form.md).
+2. Before you save, hash the form's description and the local copy. They must match.
+3. For the photos, ask the owner to pick the files: [`references/browser-pane.md`](references/browser-pane.md) → "Files from disk".
+4. The owner can publish or change the form while you work. If a ref goes stale, take a screenshot before the next action.
+5. After you publish, close the boost offer. Never boost.
+6. Write the listing URL and the hash of the live description in the local file.
+7. Done: the live listing shows the approved title, price and photos, and its description matches the local copy.

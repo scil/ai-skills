@@ -43,15 +43,35 @@ window.__caret = (anchor) => {
 };
 ```
 
-To replace one character, set the range end one character after the start, then type the new character.
+To replace a phrase, select it, then type the new text. The typed text replaces the selection:
+
+```js
+window.__sel = (s) => {
+  const ed = document.querySelector('[contenteditable="true"][aria-label$="分享你的新鲜事吧！"]');
+  const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const i = n.data.indexOf(s);
+    if (i < 0) continue;
+    ed.focus();
+    n.parentElement.scrollIntoView({ block: 'center' });
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + s.length);
+    const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+    return 'selected: ' + g.toString();
+  }
+  return 'no text';
+};
+```
+
+The phrase must be inside one text node. Use a phrase from one line.
 
 To read the result before you save, take `ed.textContent` around the anchor. `textContent` joins paragraphs with no line break.
 
 ## Save
 
 - Save button: `[role="dialog"] [role="button"][aria-label="保存"]`.
-- Scroll it into view, then read its center with `getBoundingClientRect`. Take a new screenshot, then `left_click` those coordinates.
-- The position changes with the pane size. On the same day it was at (378, 646) and then at (307, 646).
+- Scroll it into view, then read its center with `getBoundingClientRect`. Take a new screenshot, convert the center to the screenshot frame ([`browser-pane.md`](browser-pane.md) → "Click coordinates"), then `left_click` there.
+- The position changes with the pane size. On the same day the center in CSS pixels was (378, 646), (307, 646), and (428, 646).
 - Never click a ref that resolves to x = 0. One click at (0, 514) missed the Save button, and that edit lost a photo.
 - If the save worked, the editor is gone about 6 seconds after the click.
 
@@ -85,6 +105,8 @@ const t = norm(el);
 ```
 
 Facebook shows emoji as `img` elements. The snippet puts each emoji back as its `alt` text and drops other images.
+
+The hash removes all line breaks, so it cannot see a blank line that is extra or missing. To find one, take a screenshot of the editor or the post and look at the paragraph breaks.
 
 ## Hash the local copy
 

@@ -9,4 +9,9 @@ All rules come from one session on 2026-11-27. In that session, the owner rename
 - **Never click a ref at x = 0.** A Save click by ref landed at (0, 514), and that edit lost a photo.
 - **Never use 移除帖子附件 to drop one photo.** It removes every attachment.
 - **Marketplace rules.** The owner first wanted borrow-only listings, then a coin donation line. The policy pages decided the shape in `references/marketplace.md`.
+- **Convert click coordinates.** The viewport was 871 × 736 CSS pixels, and the screenshot frame was 800 × 676. A center from `getBoundingClientRect` needs scaling before a `left_click`.
+- **The owner picks the photos.** Facebook's content security policy blocked every route for a file from disk. The owner's photo host sent no CORS headers. Base64 in a tool call was too large.
+- **The owner can act in the same tab.** The agent was changing the first listing's title. Meanwhile, the owner added the photos and published it. The agent saw only a stale ref.
+- **Close the boost offer.** After a publish, Facebook offered a paid boost in a dialog over the owner's listings.
+- **The hash cannot see blank lines.** A live post had an extra blank line between two numbered rules. Only a screenshot of the editor showed it.
 - **The simple-english hook.** It flagged verbatim post text and Facebook field labels after every write. A change to that text breaks the match with the live post.
