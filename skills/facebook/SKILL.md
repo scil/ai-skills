@@ -60,3 +60,15 @@ Change a live post or listing only after the owner approves the exact text. Keep
 5. After you publish, close the boost offer. Never boost.
 6. Write the listing URL and the hash of the live description in the local file.
 7. Done: the live listing shows the approved title, price and photos, and its description matches the local copy.
+
+## Not covered yet
+
+These operations have no path, because no session did them yet:
+
+- Create a new post.
+- Pin or unpin a post.
+- Change a listing's photos, price, category or condition.
+- Mark a listing as sold or pending, renew it, or delete it.
+- Make sure that a Marketplace search finds the listings.
+
+If you do one of them, find the controls with `find` and screenshots, and get the owner's yes before each public change. After the task, add a path here and its selectors to a reference file. Then remove the operation from this list.
