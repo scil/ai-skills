@@ -41,6 +41,12 @@ if (i >= 0) { ta.focus(); ta.setSelectionRange(i, i + old.length); }
 4. The save button is `[role="button"][aria-label="更新"]` (Update), at the bottom of a long form. Scroll it into view and click it as in [`browser-pane.md`](browser-pane.md) → "Click coordinates".
 5. If the save worked, the page goes to the owner's listings page. Open the listing URL, click every 查看更多 (See more), and hash the live description.
 
+## Links in a description
+
+A URL in a listing description shows as plain text, not as a link (seen 2026-11-28). A buyer must copy it. Say the place too, for example "Details are on my profile".
+
+To find the description on the live page for a hash, use its first words and its last characters. The listing page has no other copy of it.
+
 ## After you publish
 
 - Facebook opens a 速推交易帖 (Boost listing) dialog. A boost is a paid ad. Close it with `[aria-label="关闭速推交易帖对话框"]`, and never boost without the owner's own request.

@@ -14,4 +14,5 @@ All rules come from one session on 2026-11-27. In that session, the owner rename
 - **The owner can act in the same tab.** The agent was changing the first listing's title. Meanwhile, the owner added the photos and published it. The agent saw only a stale ref.
 - **Close the boost offer.** After a publish, Facebook offered a paid boost in a dialog over the owner's listings.
 - **The hash cannot see blank lines.** A live post had an extra blank line between two numbered rules. Only a screenshot of the editor showed it.
+- **New post, pin and line replacement (2026-11-28).** The owner moved the rules out of two story posts into one new public, pinned post. The composer's audience was Friends by default. Replacing four rule lines with one link line joined the next paragraph to it twice, and the link took the next word. A post opened inside the same tab showed a menu that did not open.
 - **The simple-english hook.** It flagged verbatim post text and Facebook field labels after every write. A change to that text breaks the match with the live post.

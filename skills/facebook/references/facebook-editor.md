@@ -67,6 +67,45 @@ The phrase must be inside one text node. Use a phrase from one line.
 
 To read the result before you save, take `ed.textContent` around the anchor. `textContent` joins paragraphs with no line break.
 
+## Replace several lines
+
+To select from the start of one phrase to the end of another phrase, across lines:
+
+```js
+window.__range = (a, b) => {
+  const ed = document.querySelector('[contenteditable="true"][aria-label$="分享你的新鲜事吧！"]');
+  const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+  let n, s = null, e = null;
+  while ((n = w.nextNode())) {
+    if (!s) { const i = n.data.indexOf(a); if (i >= 0) s = [n, i]; }
+    if (s) { const j = n.data.indexOf(b); if (j >= 0) { e = [n, j + b.length]; break; } }
+  }
+  if (!s || !e) return 'no text';
+  ed.focus();
+  const r = document.createRange(); r.setStart(...s); r.setEnd(...e);
+  const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+  return 'selected: ' + JSON.stringify(g.toString());
+};
+```
+
+Type the new line over the selection. On 2026-11-28 the paragraph after the selection joined the typed line each time. Right after typing, the caret is between the two, so press Enter twice. If you put the caret there later, find the text node that holds the last characters of your line. When the line ends with a URL, that node is inside the link, and it also holds the first word of the next paragraph.
+
+To delete a selected phrase, press BackSpace.
+
+## New post
+
+- On the profile, the composer opens from the button whose text is 分享新鲜事 (Share an update). Its editor is `[role="dialog"] [contenteditable="true"][aria-label="分享新鲜事"]`.
+- The audience button is under the name. On 2026-11-28 the default was 好友 (Friends). The picker lists 公开 (Public) first. Click its radio button, then 完成 (Done).
+- The picker has a 设为默认分享对象 (set as default audience) checkbox. Leave it unchecked.
+- A typed URL adds a link preview of the first link. Remove it with `[aria-label="从帖子中移除链接预览"]`.
+- The post button is the `发帖` (Post) button at the bottom of the dialog. Click it by coordinates. The dialog closes about 5 seconds later.
+- To get the new URL, find the post on the profile by its first words. Its timestamp link (刚刚, "just now") is `/posts/pfbid…`. Other `/posts/` links on the page belong to other posts, for example a pinned one.
+
+## Pin
+
+- The post menu has 置顶帖子 (Pin post) as its first item. Click it with `.click()`. No dialog follows.
+- After a reload, the profile shows 置顶帖 (pinned post) above the pinned post. A profile has one pinned post, so the post pinned before loses its pin.
+
 ## Save
 
 - Save button: `[role="dialog"] [role="button"][aria-label="保存"]`.

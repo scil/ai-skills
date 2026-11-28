@@ -21,12 +21,29 @@ Change a live post or listing only after the owner approves the exact text. Keep
 
 ### Edit a live post
 
-1. Open the post URL in a new pane tab with `preview_start`. Do not use the owner's own tab, because the owner can be in Messenger there.
+1. Open the post URL in a new pane tab with `preview_start`. Do not use the owner's own tab, because the owner can be in Messenger there. If you open a post from a tab that already shows Facebook, the post can open as a dialog whose menu does not open. Then open it in a new tab.
 2. Open the editor and put the caret after an anchor sentence: [`references/facebook-editor.md`](references/facebook-editor.md) → "Open the editor" and "Place the caret".
 3. To replace a phrase, select it with the `__sel` helper in the same reference. Type the new text with the `computer` tool. Enter twice starts a new paragraph. Enter once starts a new line in the same paragraph, for a numbered list. The editor does not turn "1." into a list. If the post uses curly quotes (’ “ ”), type curly quotes.
-4. Read the editor text around the anchor, and make sure that it is the approved text.
-5. Save: [`references/facebook-editor.md`](references/facebook-editor.md) → "Save".
-6. Done: the editor is closed, and the "Compare the live text" path passes.
+4. If you replace several lines with one line, the paragraph after them joins the new line. If the new line ends with a URL, link detection also takes the first word of that paragraph into the link. Fix: [`references/facebook-editor.md`](references/facebook-editor.md) → "Replace several lines".
+5. Read the editor text around the anchor, and make sure that it is the approved text.
+6. Save: [`references/facebook-editor.md`](references/facebook-editor.md) → "Save".
+7. Done: the editor is closed, and the "Compare the live text" path passes.
+
+### Create a new post
+
+1. Write the post in a local file first, with the links filled in. Get the owner's yes on the exact text and the audience.
+2. Open the profile in a new pane tab, and open the composer: [`references/facebook-editor.md`](references/facebook-editor.md) → "New post".
+3. Set the audience before you type. Leave 设为默认分享对象 (set as default audience) unchecked, so that the owner's default does not change.
+4. Type one paragraph at a time, as in "Edit a live post" step 3.
+5. Hash the composer text and the local copy. They must match. A typed URL adds a link preview of the first link. Keep or remove it as the owner chose.
+6. Post, then find the new post's URL from its timestamp link. Hash the live post, and write the URL and the hash in the local file.
+7. Done: the post is live with the approved audience, and its text matches the local copy.
+
+### Pin a post
+
+1. Open the post menu and click 置顶帖子 (Pin post): [`references/facebook-editor.md`](references/facebook-editor.md) → "Pin".
+2. A profile has one pinned post. Pinning a post unpins the one before it. Tell the owner which post lost the pin.
+3. Done: the reloaded profile shows 置顶帖 (pinned post) above the post.
 
 ### Replace or remove a photo
 
@@ -65,8 +82,7 @@ Change a live post or listing only after the owner approves the exact text. Keep
 
 These operations have no path, because no session did them yet:
 
-- Create a new post.
-- Pin or unpin a post.
+- Unpin a post without pinning another.
 - Change a listing's photos, price, category or condition.
 - Mark a listing as sold or pending, renew it, or delete it.
 - Make sure that a Marketplace search finds the listings.
