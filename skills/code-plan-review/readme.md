@@ -561,6 +561,11 @@ A footpath flickered at a sharp bend, most of all while the view rotated. The di
 A three.js task app gained three layouts and a token stylesheet in one session. Afterward, a claim check by source tier and a reference collection found defects that no review of the plan raised. The design document said that no raw color sat outside `:root`, and a grep found four: D4.6, a new node. A message with "Undo" hid after 10 seconds, and for a demolished task it was the only way back. The message region was created at the first message. Toggles showed their state with a class only. These three extend the web binding of S7.2. The overlay read the canvas rectangle for each marker in each frame: the three.js binding of P4.1.
 一个 three.js 任务应用在一次会话里加了三种布局和一份 token 样式表。之后，按来源等级做的核实和一份参考资料汇编发现了计划评审没有提出的缺陷。设计文档写着 `:root` 之外没有原始颜色值，而 grep 找到四处：D4.6，新节点。带“Undo”的提示 10 秒后消失，而对被拆除的任务来说它是唯一的恢复途径。提示区域在第一条提示出现时才创建。开关只用 class 表示状态。这三条扩充了 S7.2 的 web 绑定。浮层每帧为每个标记读取一次画布矩形：P4.1 的 three.js 绑定。
 
+## D2.2 again: a refusal test that tripped an earlier rule (2026-11-29, selection-bar) / D2.2 再现：拒绝测试先撞上了另一条规则
+
+A function that saves a plugin from selected text refuses for two reasons. Rule A refuses a target file that exists and that the user wrote. Rule B refuses an identifier that already sits in another file. The test for rule B used an input whose file name matched an existing file, so rule A refused first and rule B never ran. A test that asserted only "it failed" passes there and reports rule B as working. This test asserted the message of rule B, so it failed and showed the mix-up. A different input then reached rule B. D2.2 now names a refusal test that accepts any refusal.
+一个把选中文字保存为插件的函数有两条拒绝规则。规则 A：目标文件已存在且是用户自己写的。规则 B：同一 identifier 在另一个文件里。规则 B 的测试输入恰好与已有文件同名，于是规则 A 先拒绝，规则 B 根本没执行。只断言"失败了"的测试会通过，并误报规则 B 有效。这个测试断言了规则 B 的报错信息，所以失败并暴露了混淆；换了输入后才到达规则 B。D2.2 现在写明：拒绝测试不能接受任意拒绝。
+
 ## How to maintain / 怎么维护
 
 See `references/maintain.md`.

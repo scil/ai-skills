@@ -26,7 +26,11 @@ Hand-offs: a plan-review question or binding → [code-plan-review](../code-plan
    - **by-catch**: how a tool, shell, encoding, line ending, path, port, process or log behaved; what an error message turned out to mean.
 3. Write each candidate as **Rule** (one imperative sentence) · **Trigger** ("when doing X, first check Y", so it is recalled at the right moment) · **Evidence** (one line from this session) · **Scope** (general / this project / this machine, naming the tool and version it depends on). Strip project names unless the fact belongs to the project.
 4. Route each candidate by [Destinations](#destinations). Look for an existing entry there; an update beats a new entry.
-5. Show the candidate table — rule | scope | destination file | new or update | evidence — and write nothing until the user approves.
+5. Show the candidate table — rule | scope | destination file | new or update | evidence — and write nothing until the user approves. Under the table, give each row a short context paragraph, so the user can judge it without asking:
+   - **What happened**: the situation in plain words, with the code or file names involved, for a reader who did not watch the session.
+   - **Why it matters**: what goes wrong next time without the rule.
+   - **What the write looks like**: the exact file and section, and the new or changed sentence in brief.
+   - **Evidence strength**: terminal output from this session, or only a summary after compaction.
 6. Write the approved rows, following the destination's own skill. Run `git diff --stat` in each repository touched and look for whole-file rewrites.
 7. Done when every approved row is written and the final list states what was written, what was updated, and what was skipped with the reason.
 
