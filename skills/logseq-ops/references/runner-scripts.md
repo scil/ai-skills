@@ -50,6 +50,14 @@ The runner process lives until its command stops. A command that follows or tail
 
 If the interactive form is useful, ship both: `logs.bat` (follows, for a terminal) and `logs-tail.bat` (bounded, for the button).
 
+A button that starts a long-running app (a restart button) must leave no pipe open behind it. `Start-Process` with `-RedirectStandardOutput` or `-RedirectStandardError` lets the app inherit the runner's output pipes, so the run waits for the app to exit and the button never finishes. To send the app's output to a log, start it through a hidden `cmd`, which redirects into the file itself:
+
+```powershell
+Start-Process cmd.exe -WindowStyle Hidden -ArgumentList '/d', '/c', "set APP_LOG=1&& `"$exe`" 2> `"$log`""
+```
+
+`set VAR=1&&` has no space before `&&`, or the value ends with a space. A plain `Start-Process $exe` (no redirect) also returns at once.
+
 ## Keep one source of truth
 
 Put the real logic in the project repo as a script. The page names only the runner, and the runner names the script. Use `.ps1` for anything with logic (loops, JSON parsing, formatting), with a thin `.bat` wrapper for a double-click:
