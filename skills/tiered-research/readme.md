@@ -60,6 +60,24 @@ Logseq 图谱里的 Code Image/Skills 页面比较了约 33 个出图 skill。�
 A web app's design language file mapped each visual rule to a source, partly from memory. The "Verify claims" path checked 24 items on the owners' pages: 11 confirmed, 8 partly right, 1 contradicted, 4 not found. The lessons went into `references/ui-design.md`. A focus ring size was credited to level AA and belongs to level AAA. A time limit on an "Undo" message failed criterion 2.2.1, and the condition was in the Understanding page only. The Material Design 3 site returned nothing to a text fetch. Four game interface details had no owner page. Two doubts stated in the brief were wrong, and the report said so.
 一个 web 应用的设计语言文件把每条视觉规则对应到来源，部分凭记忆写成。用 "Verify claims" 路径在所有者页面上核实了 24 项：11 项确认，8 项部分正确，1 项被反驳，4 项未找到。经验写进 `references/ui-design.md`。焦点环尺寸被归到 AA 级，其实属于 AAA 级。带“Undo”的提示限时违反 2.2.1，而条件只写在 Understanding 页面里。Material Design 3 站点用文本抓取拿不到内容。四个游戏界面细节没有所有者页面。任务说明里写的两个怀疑是错的，报告如实指出。
 
+## The desktop UI research (2026-11-29)
+
+The shared skill `desktop-ui-ux` was built from one app's work. Its 16 rules were first checked with "Verify claims". Then the user asked for more than a check: the skill should take in the field's published rules, community practice, tutorials and books. Three subagents covered the platform guides, the books and studies, and the vendors and blogs. The rules went from 16 to about 70, and the record is `desktop-ui-ux/references/research.md`.
+
+What the method lacked, and where it went:
+
+- **No path for taking in a whole field** → the "Absorb a field into a rule set" path in `SKILL.md`.
+- **No tier for books.** One subagent used them as "T4 with weight", and none had been opened → `source-tiers.md`.
+- **Vendor docs used as the practice for other products.** The PowerToys Command Palette, Raycast and Alfred docs are each T1 only for their own product → `source-tiers.md`.
+- **A frozen owner guide.** The Windows 7 desktop UX guide is still the most detailed source, but it says it is no longer updated → `source-tiers.md`.
+- **Subagent output needed checking.**
+  - One subagent cited seven papers from memory that it could not find online.
+  - Another labelled a Microsoft engineer's blog as T1.
+  - Apple's numbers arrived through a model's summary.
+  - → the merge rule in `SKILL.md`, the research record, step 4.
+- **Apple's HIG pages are script-rendered**, and their JSON data works → `ui-design.md` §2.3.
+- **A widely cited origin was wrong.** The 0.1/1/10 s response limits are credited to a 1983 book, and they come from papers of 1968 and 1991 → the HCI principle row in `ui-design.md`.
+
 ## Boundaries / 边界
 
 `gather-code-references` collects third-party coding resources for an implementation; `derive-project-plan` turns references into project decisions; `project-docs` and `ai-skill-audit` carry sources registries built with this method and share the checker script. `ai-skill-audit` also vets a chosen skill before install. This skill owns the method of finding candidates, judging sources and registering them. The record of third-party skills is the catalog of the user's `skills-bank` project. On 2026-11-24 the user chose a one-way link. This skill and `ai-skill-audit` run the `bank` CLI (`find`, `add`, `verdict`). skills-bank never calls a skill. Before that, both sides did discovery, per-skill facts and search, and neither one named the other.

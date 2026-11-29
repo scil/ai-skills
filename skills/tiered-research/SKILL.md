@@ -1,7 +1,7 @@
 ---
 name: tiered-research
 disable-model-invocation: true
-description: Research a question, verify a set of claims, or build the source base for a report or a skill, with sources ranked by authority tier and every verdict naming the corpus it searched. Use when asked to check whether claims are true, to critically absorb an article or a chat transcript, to find "the latest" on a topic, to compare studies that disagree, to find and compare candidate tools or agent skills, to write a report that cites sources, or to give a skill a sources registry with dates and fingerprints. Owns the method of judging and registering sources; collecting coding resources for an implementation is gather-code-references, and turning references into project decisions is derive-project-plan.
+description: Research a question, verify a set of claims, absorb a field's published rules into a rule set, or build the source base for a report or a skill, with sources ranked by authority tier and every verdict naming the corpus it searched. Use when asked to check whether claims are true, to critically absorb an article or a chat transcript, to find "the latest" on a topic, to compare studies that disagree, to find and compare candidate tools or agent skills, to write a report that cites sources, or to give a skill a sources registry with dates and fingerprints. Owns the method of judging and registering sources; collecting coding resources for an implementation is gather-code-references, and turning references into project decisions is derive-project-plan.
 ---
 
 # Tiered research
@@ -43,6 +43,16 @@ Each research type has its own reference with its corpora, scope fields and trap
 2. For each study, record scope fields before findings (`source-tiers.md` §2). Look for the study that disagrees before writing what "the research says".
 3. Report: what tier-1 sources say (and where they differ), what studies agree on, what they dispute and along which scope line, what is only reported. Numbers go in a table.
 4. Done when every sentence of the conclusion can be traced to a row of the source table, and no conclusion rests on a single tier-2 or tier-4 row.
+
+### Absorb a field into a rule set
+
+For building or extending a skill's or a guide's rules from everything a field publishes, not checking given claims.
+
+1. Write the scope (which kinds of app, platform or work) and the rules already held, so that the search skips them.
+2. Search each kind of source separately, with a brief for each kind: the owners' guidelines (T1); peer-reviewed studies (T2); the docs of vendors whose products set the practice (T1 for each product, an example for anyone else); books (`source-tiers.md` §1); community articles and well-known blogs (T4).
+3. Merge the findings into rules, one rule per behaviour. Each rule ends with its basis: its tiers and its source IDs. Where owners differ, the rule states how each one does it instead of picking one. A rule that rests on one vendor, a book or a blog only says so.
+4. Leave out what nobody could find online, and list it under the gaps with the reason.
+5. Done when every rule names its basis, every source ID it cites has a row in the record, every row is cited by a rule, and the gaps list what is missing, unchecked or left out.
 
 ### Survey candidates (find, then compare)
 

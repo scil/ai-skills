@@ -11,6 +11,12 @@
 
 Tier is about *ownership of the fact*, not prestige. A vendor blog about its own product's roadmap is tier 4; the same vendor's reference docs are tier 1. A famous author's post about a paper is tier 4; the paper is tier 2.
 
+Three cases that look like a higher tier:
+
+- **A book is tier 4 with weight**: an expert's account, recorded as "taught by <book>". Register the edition and year. A principle the book grounds in a study enters through that study (tier 2), which is registered as its own row.
+- **A vendor's docs about its own product are tier 1 for that product only.** Used as the practice for other products (how one launcher ranks results, how one app's settings work), they are tier 3, an example. A general rule needs two vendors that agree, or a tier-1 owner of the platform. Write the `kind` as `T1-vendor (<product>; T3 elsewhere)`.
+- **An owner's frozen guide stays tier 1, with a date caveat.** When a page says it is no longer updated (the Windows 7 desktop UX guide does), write "frozen" with its `source-date`, look for a current page that replaces it, and record in the gaps where none does.
+
 ## 2. Scope fields for a study
 
 Record these before the findings; they are where the disagreements live. A domain reference adds its own fields (AI agents: `ai-agents.md` §2).
@@ -34,3 +40,6 @@ Two studies that "contradict" each other usually differ on two of these fields. 
 - Tier 3 → example only.
 - Tier 4 with a cited tier-1/2 source → follow the citation and register that.
 - Tier 4 with a number and no cited study → "reported", goes no further.
+- A book → "taught by <book>"; a study it cites enters as that study.
+- A vendor's docs used for another product → example only, unless a second vendor agrees.
+- A citation nobody opened (from memory, not found online) → not admitted; listed in the gaps.
