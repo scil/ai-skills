@@ -566,6 +566,11 @@ A three.js task app gained three layouts and a token stylesheet in one session. 
 A function that saves a plugin from selected text refuses for two reasons. Rule A refuses a target file that exists and that the user wrote. Rule B refuses an identifier that already sits in another file. The test for rule B used an input whose file name matched an existing file, so rule A refused first and rule B never ran. A test that asserted only "it failed" passes there and reports rule B as working. This test asserted the message of rule B, so it failed and showed the mix-up. A different input then reached rule B. D2.2 now names a refusal test that accepts any refusal.
 一个把选中文字保存为插件的函数有两条拒绝规则。规则 A：目标文件已存在且是用户自己写的。规则 B：同一 identifier 在另一个文件里。规则 B 的测试输入恰好与已有文件同名，于是规则 A 先拒绝，规则 B 根本没执行。只断言"失败了"的测试会通过，并误报规则 B 有效。这个测试断言了规则 B 的报错信息，所以失败并暴露了混淆；换了输入后才到达规则 B。D2.2 现在写明：拒绝测试不能接受任意拒绝。
 
+## L1.5 — a read before the exclusion check (2026-11-29, selection-bar) / 排除检查之前的读取
+
+A desktop toolbar reads the selected text of the foreground app. The user can put an app on an exclusion list, for example a password manager. The capture read the text through the accessibility API in every app, and only the button filter later returned nothing for an excluded app. So the text of an excluded app still reached the toolbar's memory. The fix moved the check before the read. L1.5 is the new node, and gate L1 now names data that a user excluded.
+一个桌面工具栏读取前台应用中选中的文字。用户可以把某个应用加入排除列表，例如密码管理器。捕获在每个应用里都先通过无障碍接口读取文字，之后只有按钮筛选对被排除的应用返回空。所以被排除应用的文字仍然进入了工具栏的内存。修复把检查移到读取之前。新节点 L1.5，L1 门现在写明用户排除的数据。
+
 ## How to maintain / 怎么维护
 
 See `references/maintain.md`.

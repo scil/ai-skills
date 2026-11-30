@@ -4,7 +4,7 @@ The domain: who can do what, which entities exist and their states, the constrai
 
 ## CWE-284 · Access control
 
-### L1. Does the plan decide who the caller is, or act on data that a caller names or another user owns?
+### L1. Does the plan decide who the caller is, or act on data that a caller names, another user owns, or a user excluded?
 
 - **L1.1** The client decides "signed in or guest" or "as user X" and picks the behavior or the endpoint. Or the identity rides in a request body the client sets. Suggest: the server decides from the request's credentials on every endpoint and reports which branch it took. The client renders the outcome.
 - **L1.2** A caller-supplied id is used after an existence check as if existence were permission, or one user's request reaches another user's data with no named check. Suggest: one line per crossing, naming its ownership check or the project's one visibility gate. "Not found" and "not yours" are the same answer.
@@ -12,6 +12,7 @@ The domain: who can do what, which entities exist and their states, the constrai
 - **L1.4** Does the spec withhold an outcome from the caller ("declined looks like waiting", "does not reveal whether the account exists")?
   - **L1.4.1** The withheld outcomes differ on some channel: body, status, a reason field, copy, mail, a later read, a retry, a push, or the ability to ask again. Suggest: one response, one sentence and one constraint for both. The reason goes to a server-side column and never leaves.
   - **L1.4.2** The outcomes differ only on a measured channel: time, size, the rate of answers. This is a row only when an outsider can probe at scale (guessable or enumerable input, or an unauthenticated path with no rate limit) and the gap is large (a wait, a queue, a sent message, an external call). Otherwise list it as unlikely with that warrant. Suggest: remove a large gap at its source. Name a residual of a few reads in Non-Goals. Never pad or fake timing.
+- **L1.5** A deny decision (an exclusion list, an opt-out, a withheld consent) runs where the data is shown or sent, after the data was already read, copied or logged. Suggest: the deny check is the first step, before any read, and a test shows the reader is never called.
 
 ## CWE-664 · Resource lifetime
 
