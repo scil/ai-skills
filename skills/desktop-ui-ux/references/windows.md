@@ -28,6 +28,7 @@ Index and tags: [`patterns.md`](patterns.md).
   - Never try to be more topmost than other topmost windows. Two programs that try will fight.
   - Basis: T1 (S17, S16, S18), T4 (T4a, C7), observed.
 - **W7. An attached window follows its target.** It moves, hides and closes with the target. A popup opened from it closes when the target closes or changes place. Even an owned window is only destroyed and minimized with its owner. It does not follow a move, and it stays visible when the owner is hidden, so handle both. Basis: T1 (S17, S19).
+- **W13. A helper that moves a dialog to another app's place acts again on the user's return from that app.** For example, a file dialog jumps to the folder of the file manager. The user opens the dialog, goes to the file manager to find the folder, and comes back. A helper that acts only on the first show of the dialog misses this common flow. The way back can pass through the dialog's owner window, so "the window in front just before" is not enough. If the source app comes to the front, set a flag. On the next activation of the dialog, act and clear the flag. Basis: observed.
 
 ## Lifetime and state
 

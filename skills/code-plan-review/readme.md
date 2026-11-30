@@ -571,6 +571,11 @@ A function that saves a plugin from selected text refuses for two reasons. Rule 
 A desktop toolbar reads the selected text of the foreground app. The user can put an app on an exclusion list, for example a password manager. The capture read the text through the accessibility API in every app, and only the button filter later returned nothing for an excluded app. So the text of an excluded app still reached the toolbar's memory. The fix moved the check before the read. L1.5 is the new node, and gate L1 now names data that a user excluded.
 一个桌面工具栏读取前台应用中选中的文字。用户可以把某个应用加入排除列表，例如密码管理器。捕获在每个应用里都先通过无障碍接口读取文字，之后只有按钮筛选对被排除的应用返回空。所以被排除应用的文字仍然进入了工具栏的内存。修复把检查移到读取之前。新节点 L1.5，L1 门现在写明用户排除的数据。
 
+## S6.1 in a new Win32 binding: a refused message read as "no app" (2026-11-30, selection-bar) / Win32 新绑定中的 S6.1：被拒绝的消息被当成"没有该程序"
+
+A desktop tool sends a file dialog to the folder of the Total Commander window. It asked Total Commander for its panel folders with a custom window message. On the user's machine, Total Commander ran as administrator and the tool did not. Windows dropped the message (UIPI), the call returned 0, and the code read that as "no folders". The dialog went to an Explorer folder, and no error showed. The fix reads the panel texts with `GetWindowTextW`, which UIPI does not block. This is the S6.1 shape: a refused read is shown as "nothing here". `stacks/win32.md` is the new binding file.
+一个桌面工具把文件对话框跳到 Total Commander 窗口的文件夹。它用自定义窗口消息向 Total Commander 询问面板路径。在用户的机器上，Total Commander 以管理员身份运行，而工具不是。Windows 丢弃了消息（UIPI），调用返回 0，代码把它当成"没有文件夹"。对话框跳到了 Explorer 的文件夹，也没有任何报错。修复改用 `GetWindowTextW` 读取面板文字，UIPI 不阻止它。这就是 S6.1 的形状：被拒绝的读取显示成"这里什么都没有"。新的绑定文件是 `stacks/win32.md`。
+
 ## How to maintain / 怎么维护
 
 See `references/maintain.md`.

@@ -70,4 +70,4 @@ Do not rewrite the plan. Do not comment on style, naming or scope. In an OpenSpe
 
 ## Bindings
 
-Present in `references/stacks/`: `postgres`, `tanstack-query`, `react`, `tanstack-router`, `web-platform`, `typescript`, `node-hosting`, `python-async-http`, `wordpress`, `semgrep`, `ansible`, `shell`. Each file says when to load it. Entries are keyed by node number, each with *shows up as*, *look for* and *fix*.
+Present in `references/stacks/`: `postgres`, `tanstack-query`, `react`, `tanstack-router`, `web-platform`, `typescript`, `node-hosting`, `python-async-http`, `wordpress`, `semgrep`, `ansible`, `shell`, `win32`. Each file says when to load it. Entries are keyed by node number, each with *shows up as*, *look for* and *fix*.

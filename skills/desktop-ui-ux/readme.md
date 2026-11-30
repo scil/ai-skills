@@ -12,6 +12,7 @@ Created on 2026-11-29 from the Selection Bar work (`E:\GitHub\scil\selection-bar
 - **V1.** A loud badge next to another app's window was rejected in favour of the host's greys.
 - **V2.** The nsh popups are transparent, so the system shadow was turned off and the card draws its own.
 - **T1.** On 2026-11-29 two unguarded test clicks landed in the owner's windows.
+- **W13.** On 2026-11-30 the quick switch acted only on the first show of a file dialog. After a trip to Total Commander and back, the dialog stayed where it was (`crates/selbar-win/src/worker.rs`, `Dialogs::foreground`, `left_for_files`).
 
 The skill holds general rules only. The user's correction: some lessons fit only this app, or only one case in it, such as the file-dialog bar. Those stay in the app's docs.
 
