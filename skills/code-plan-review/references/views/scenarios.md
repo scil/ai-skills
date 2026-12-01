@@ -57,3 +57,4 @@ Screens, forms, client requests, routes and journeys: what a person does and see
 - **S6.3** The call succeeded but a step inside it did not (text saved, photo not applied), and "saved" is shown. Suggest: render the per-step flag the response carries (P5.1), not the call's status.
 - **S6.4** A refusal (403, 404, an access error) goes through the client's retries, so "not for you" appears late behind a spinner. Suggest: an access refusal is an answer and is not retried. The plan names which errors are refusals and which are faults.
 - **S6.5** A slow step (an upload, a third-party call) has no state between "saving" and "saved". Suggest: each shown value has four states: no data, refreshing with data, fresh, error.
+- **S6.6** A failure reaches only the user (a notice, a toast, an empty result), and the log, the only record a developer reads later, has no line for it. Suggest: every path that shows a failure also logs its cause, and a test checks for the line.

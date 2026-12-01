@@ -576,6 +576,11 @@ A desktop toolbar reads the selected text of the foreground app. The user can pu
 A desktop tool sends a file dialog to the folder of the Total Commander window. It asked Total Commander for its panel folders with a custom window message. On the user's machine, Total Commander ran as administrator and the tool did not. Windows dropped the message (UIPI), the call returned 0, and the code read that as "no folders". The dialog went to an Explorer folder, and no error showed. The fix reads the panel texts with `GetWindowTextW`, which UIPI does not block. This is the S6.1 shape: a refused read is shown as "nothing here". `stacks/win32.md` is the new binding file.
 一个桌面工具把文件对话框跳到 Total Commander 窗口的文件夹。它用自定义窗口消息向 Total Commander 询问面板路径。在用户的机器上，Total Commander 以管理员身份运行，而工具不是。Windows 丢弃了消息（UIPI），调用返回 0，代码把它当成"没有文件夹"。对话框跳到了 Explorer 的文件夹，也没有任何报错。修复改用 `GetWindowTextW` 读取面板文字，UIPI 不阻止它。这就是 S6.1 的形状：被拒绝的读取显示成"这里什么都没有"。新的绑定文件是 `stacks/win32.md`。
 
+## S6.6 — a failure the user saw and the log did not (2026-11-30, selection-bar) / 用户看到、日志里却没有的失败
+
+A desktop tool reads text from the screen with OCR (text recognition) after a screenshot. The user reported that it did nothing, and once it showed "no text was captured". The debug log had no line for that path, so two rounds of "try again and send the log" gave nothing to read. Only after the agent added log lines to each step (screenshot on the clipboard, picture size, characters read, action failed) did one run show the cause. The new node S6.6 asks a plan whether each failure that the user sees also writes its cause to the log.
+一个桌面工具在截图之后用 OCR（文字识别）读取屏幕上的文字。用户报告它没有反应，有一次还提示"没有捕获到任何文本"。调试日志里没有这条路径的记录，所以两轮"再试一次并发日志"都没有可读的内容。直到 agent 给每一步加了日志（截图已在剪贴板、图片大小、读到的字符数、动作失败），一次运行才显示出原因。新节点 S6.6 问方案：用户看到的每个失败，是否也把原因写进日志。
+
 ## How to maintain / 怎么维护
 
 See `references/maintain.md`.
