@@ -2,6 +2,12 @@
 
 Newest first. Each entry is written by the Refresh path (`refresh.md` §4); proposals are applied only after the user accepts them.
 
+## 2026-12-01, two findings taken from the docs-system refresh (not a refresh of this registry)
+
+- Source: the docs-system refresh of the same day (`changelog-docs-system.md` has the full entry). This registry's fingerprints and `last-refresh` are unchanged. Its other sources were not read.
+- `claude-code-best-practices` was rewritten in November 2026. The Include/Exclude table is gone, so "Detailed API documentation (link to docs instead)" and "File-by-file descriptions of the codebase" no longer have a source. The page now says "Keep CLAUDE.md short", and it lists "Describe your architecture and file layout" as old advice. Pending, for the next refresh of this registry: re-cite `instruction-file/harness/claude-code.md` (the Include/Exclude rows) and the "Where this comes from" paragraph in `instruction-file/rules.md`.
+- `claude-code-memory-docs`: a `CLAUDE.local.md` stops the direct `AGENTS.md` read, and a Project instructions setting picks which files load. Applied (accepted by the user on 2026-12-01) to `loading/harness-loading.md`, Instruction file row. Pending, for the next refresh of this registry: decide whether `rules.md` or the `CLAUDE.md` bridge template needs a line on this trap.
+
 ## 2026-10-24 — one rule-shape bullet from a session (not a refresh)
 
 - Source: a user session that compressed a nine-line reply-language rule into one line by naming the established terms (diglot weave; matrix language, from the Matrix Language Frame model) and keeping only the parameters they leave open. No source was read; fingerprints and `last-refresh` are unchanged.
