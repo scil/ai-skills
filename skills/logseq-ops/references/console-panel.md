@@ -91,6 +91,22 @@ Risk: an allowed shell lets any graph's `custom.js` run commands. Open only grap
 6. Fold the marker block. The panel draws within one second.
 7. Add one line for the project to the services index page `my/it-services-running` (file `pages/my___it-services-running.md`), under 项目服务 → Logseq 控制台. The line holds the page link and the repository folder. If the project serves a page, the line also holds its local address. Docker containers can start on their own (`restart: unless-stopped` or `always`). If a project has such containers, add a `Docker 自启` line as a child of its console line. A project without a console goes under 项目服务 → 没有控制台, with the same child lines. If the project moves or retires, update or remove its line.
 
+## File tabs
+
+The panel adds two last tabs to every console whose runner path ends in `/scripts/win/<name>.ps1`. The folder before `/scripts/win/` is the repository. The tabs read their files from there each time the panel draws:
+
+| Tab | First choice | Else, from `<repo>/README.md` |
+|---|---|---|
+| 🏗 架构 | `docs/architecture/overview.md` | the `## Architecture`, `## How it works` or `## 架构` section |
+| 📚 术语 | `GLOSSARY.md` | the `## Glossary` or `## 术语` section |
+
+- An empty file counts as no file. A README section ends at the next `##` heading.
+- Each tab starts with a link to its file. Each `##`, `###` or `####` heading becomes a framed box. A relative Markdown link opens the file that it names.
+- 📚 术语 shows the terms of each box as a table with the columns 术语 and 含义. A box with an `_Avoid_:` line also gets the column 别用. A heading with no terms and no notes, such as `## Language`, does not show.
+- 🏗 架构 shows each box's text with the card renderer (tables, lists, code). Below it, a folded card lists the README's `##` and `###` headings.
+- Without a file, the tab says so and names the file to write. What goes in the files: `console-design.md` → Architecture and glossary tabs.
+- A data tab with the same name turns the file tab off.
+
 ## Form buttons
 
 A button whose children are all field lines opens a form. The form sends each field to the runner as `-Param "value"`, after `-Button <key>`:

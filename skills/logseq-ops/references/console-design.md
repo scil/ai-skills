@@ -112,7 +112,32 @@ Every card has the same shape, so the owner can scan titles and stop at the firs
 
 A help line (the fourth field of a button) is the script, then what it really runs: `` `scripts\win\x.bat` → `docker compose …` ``. Read it off the script, not from memory. One line.
 
-## 7. Verify before handing over
+## 7. Architecture and glossary tabs
+
+Every console ends with two tabs that the panel draws from the repository's files: 🏗 架构 (architecture) and 📚 术语 (glossary). They let the owner learn the project's inside and outside in a minute, and they give the words to use in a prompt. You write no blocks for them (`console-panel.md` → File tabs). You write the files.
+
+**One copy.** The tabs only show the files, with a link to each. Never copy their text into the panel's blocks. A data tab with the same name turns the file tab off.
+
+**When.** At each build or change of a console, read both files. A missing file: write it from the README and the code. A new part or a new name in the project: add it to the file that owns it.
+
+### Glossary: `GLOSSARY.md`
+
+A glossary is the list of terms that are special to the project, each with one meaning.
+
+- **Where.** `GLOSSARY.md` at the repository root. The project-docs skill names this path (`references/docs-system/alongside-mattpocock.md`), and the mattpocock `domain-modeling` skill writes it. A small project can keep a `## Glossary` section in `README.md` instead. The panel reads `GLOSSARY.md` first, then that section.
+- **Format.** The mattpocock format: `**Term**:` on its own line, the meaning on the next lines, then `_Avoid_:` with the other names for it.
+- **Groups.** Group the terms by product area, under `###` headings below `## Language`. A product area is one part of the product as the user meets it, for example "Selecting text", "Bars and panels", "Snippets". Name each area in the user's words. Each term belongs to exactly one area. Do not group by layer (UI, features, modules): one term then fits two groups. This follows bounded contexts in domain-driven design and subject fields in ISO 704. A project with parts that use one word in two meanings needs one glossary for each part: `GLOSSARY-MAP.md` (the mattpocock multi-context format).
+- **Which terms.** Only words that the user or an agent says about the product, and that are special to the project. Leave out general programming terms. Leave out the names of code parts (crates, packages, threads, files): the architecture overview owns them. Name each thing once: if two names exist for one thing, pick one and put the other under `_Avoid_`.
+
+### Architecture: `docs/architecture/overview.md`
+
+The overview is the map of the code parts. The project-docs skill names this path in its ownership map (`templates/ownership-map.md`).
+
+- **Content.** One table for each group of parts (`##` headings), with the columns Part, What it holds, Details. Each Part and each Details cell is a relative link to the folder or the document that owns the details. Then a short list of the cross-cutting documents. The flow from an input to a result stays where it is (usually a README section) and gets a link.
+- **Fallback.** Without the file, the panel shows the README's `## Architecture` (`## How it works`, `## 架构`) section.
+- **README outline.** Below the overview, the tab shows a folded list of the README's `##` and `###` headings. That list is what the product does, so keep the README headings short and named after features.
+
+## 8. Verify before handing over
 
 1. Run each script once from a real shell, in the form the runner uses: `cmd /c "cd /d <repo> && scripts\win\x.bat < nul"` for the headless ones. Run a script that takes text twice: with no text (it must print its hint and exit 1) and with real text.
 2. Run the runner once per new key, and once with an unknown key: `pwsh -NoProfile -File <runner> -Button nope` must print `Unknown console button` and exit non-zero.

@@ -14,6 +14,7 @@ A console panel is a block with tabs of colored buttons. Each button runs one fi
 
 - To draw a panel in a page and edit its data, read `references/console-panel.md`. The panel script lives only in the main graph, `E:\GitHub\scil-only-me\Logseq-scil\logseq\custom.js`.
 - To decide which buttons a console needs, group them, write its cards, and write the runner, read `references/console-design.md`.
+- Every console ends with two tabs drawn from the repository's files: 🏗 架构 (`docs/architecture/overview.md`) and 📚 术语 (`GLOSSARY.md`). At each build or change of a console, read both files. A missing file: write it (`references/console-design.md` → Architecture and glossary tabs).
 - For the scripts behind a button (`pause`, encoding, commands that must stop, a health check), read `references/runner-scripts.md`.
 - `scripts/check-panel.py <page file>` checks each key of a page's panels against the runner.
 - `assets/picker/Show-Picker.ps1` is the choice window for a button that asks what to act on.
