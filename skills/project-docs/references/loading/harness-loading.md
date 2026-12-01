@@ -27,7 +27,7 @@ codex exec -s read-only -c approval_policy="never" -c model_reasoning_effort="lo
    (4) Did the text end mid-sentence anywhere?"
 ```
 
-For Claude Code, `/memory` in an interactive terminal lists the loaded instruction files; a session's injected instruction block is the other evidence.
+For Claude Code, the context-window mod (`chrishan17/claude-mod-context-window`, 0.5.4, checked 2026-11-30) is the runtime probe: its pane lists every instruction file, memory file, skill listing and loaded skill body in the session, by turn, with an estimated token count. It hangs a nested `CLAUDE.md` under the tool call that loaded it, and it groups the files a skill run reads under that skill, so a hot doc shows as repeated rows. It sees one Claude Code session only: its figures are `[runtime]` evidence, not a guard, and they say nothing about Codex. Without the mod, `/memory` in an interactive terminal lists the loaded instruction files, and a session's injected instruction block is the other evidence.
 
 **Where does the cut fall?** Measure, don't guess:
 
