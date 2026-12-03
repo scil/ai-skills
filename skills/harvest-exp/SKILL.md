@@ -28,10 +28,11 @@ Hand-offs: a plan-review question or binding → [code-plan-review](../code-plan
 4. Route each candidate by [Destinations](#destinations). Look for an existing entry there; an update beats a new entry.
 5. Show the candidate table — rule | scope | destination file | new or update | evidence — and write nothing until the user approves. Under the table, give each row a short context paragraph, so the user can judge it without asking:
    - **What happened**: the situation in plain words, with the code or file names involved, for a reader who did not watch the session.
+   - **Picture**: a short commented pseudocode block or text diagram of the wrong path and the fix: the order of steps, where data goes, or which branch runs. Prose alone does not show a sequence or a data flow. A preference or a fact with no steps needs no picture.
    - **Why it matters**: what goes wrong next time without the rule.
    - **What the write looks like**: the exact file and section, and the new or changed sentence in brief.
    - **Evidence strength**: terminal output from this session, or only a summary after compaction.
-6. Write the approved rows, following the destination's own skill. Run `git diff --stat` in each repository touched and look for whole-file rewrites.
+6. Write the approved rows, following the destination's own skill. Where the destination's format allows a code block (a story, a note, a troubleshooting entry), keep the picture with the lesson. Run `git diff --stat` in each repository touched and look for whole-file rewrites.
 7. Done when every approved row is written and the final list states what was written, what was updated, and what was skipped with the reason.
 
 ## Destinations
