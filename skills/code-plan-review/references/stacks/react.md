@@ -22,6 +22,11 @@ Each entry: **shows up as** · **look for** · **fix**.
 - *Shows up as:* an effect whose dependency array holds a callback or object recreated each render, so it re-runs every render (a storm), or a re-ask that depends on a value which never changes again (it fires once and waits forever).
 - *Fix:* depend on the disagreement itself (the mismatching id or version); read the latest callback with `useEffectEvent` (stable from React 19.2) or a ref; cap the attempts and render a visible retry.
 
+**S1.5 — an overlay that forgets on close.**
+- *Shows up as:* `{open && <Panel/>}`. A close unmounts the panel, so every `useState` in it (filters, selection, scroll, a draft) starts over at the next open.
+- *Look for:* a panel, drawer or overlay that holds its own filter or selection state behind a conditional render.
+- *Fix:* mount on the first open and then hide (`{seen && <Panel hidden={!open}/>}` with `display: none`), or lift the state into the parent. A hidden panel still runs its effects.
+
 **S6.2 — a parent's error branch hides a child.**
 - *Look for:* an early `return <Error/>` above children that read their own queries; an error boundary placed so high that one section's failure blanks the page.
 - *Fix:* an error boundary (or `Suspense` + boundary) per section.

@@ -581,6 +581,17 @@ A desktop tool sends a file dialog to the folder of the Total Commander window. 
 A desktop tool reads text from the screen with OCR (text recognition) after a screenshot. The user reported that it did nothing, and once it showed "no text was captured". The debug log had no line for that path, so two rounds of "try again and send the log" gave nothing to read. Only after the agent added log lines to each step (screenshot on the clipboard, picture size, characters read, action failed) did one run show the cause. The new node S6.6 asks a plan whether each failure that the user sees also writes its cause to the log.
 一个桌面工具在截图之后用 OCR（文字识别）读取屏幕上的文字。用户报告它没有反应，有一次还提示"没有捕获到任何文本"。调试日志里没有这条路径的记录，所以两轮"再试一次并发日志"都没有可读的内容。直到 agent 给每一步加了日志（截图已在剪贴板、图片大小、读到的字符数、动作失败），一次运行才显示出原因。新节点 S6.6 问方案：用户看到的每个失败，是否也把原因写进日志。
 
+## S1.5 in React: an overlay that forgot its filters (2026-12-02, Code-Zoom) / React 中的 S1.5：忘了筛选条件的浮层
+
+A code viewer gained a use case diagram as an overlay over its graph. The overlay held its own filters (repository, actor, status, name) and its selection. It was rendered as `{open && <Overlay/>}`, so each close unmounted it, and the next open showed the defaults. A browser check found it before a commit. S1.5 named only a push or a poll that rebuilds a region, so a plan review did not ask about a close. S1.5 now names the person's own close and reopen, and the React binding names the conditional render.
+
+```
+{open && <Overlay/>}                // close -> unmount -> filters and selection lost
+{seen && <Overlay hidden={!open}/>} // fix: mount on first open, then display:none
+```
+
+一个代码查看器加了一个盖在图上的用例图浮层。浮层自己保存筛选条件（仓库、角色、状态、名称）和选中项。它写成 `{open && <Overlay/>}`，所以每次关闭都会卸载，下次打开回到默认值。浏览器检查在提交前发现了它。S1.5 原来只说推送或轮询重建区域，方案评审不会问到这一点。现在 S1.5 加上了用户自己关闭再打开的情况，React 绑定写明了条件渲染。
+
 ## How to maintain / 怎么维护
 
 See `references/maintain.md`.
