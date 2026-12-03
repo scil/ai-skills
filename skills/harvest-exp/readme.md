@@ -3,6 +3,7 @@
 a finding is one kind of evidence, and the destination table decides where it goes.
 
 - **Findings go to code-plan-review, not memory.** The user's global rule: lessons from incidents become questions or bindings there, never a new skill.
+- **A high bar for a new plan-review question.** On 2026-12-03, a harvest followed a 3D task-app design. It proposed two new code-plan-review questions. One was a screen position that a sibling change moves. One was a category color that matches a state color. The user rejected every row. Many such lessons are not worth adding to code-plan-review. A question now needs a defect shape that recurs across projects and causes real harm.
 - **No cross-project lesson in project memory.** Claude's memory loads per project directory; a general lesson stored there is never seen by another repository. The first version said memory "enters every session's context" — only the `MEMORY.md` index loads, and only in that project.
 - **Procedures become skills.** project-docs's rule: a procedure is a skill, never a doc section.
 - **Repository facts are placed by project-docs.** Its layers and ownership map choose the owner better than a hand-written "AGENTS.md / README / runbook" list, and the prompt stopped naming one project's section headings so it works in any repository.
