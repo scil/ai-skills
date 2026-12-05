@@ -49,8 +49,8 @@ views {
   view qSecurity {
     title 'Quality · Security and Safety'
     description '
-      Access, data, attacks, privacy. Safety is folded in: photos of children, privacy,
-      no medical advice from the AI. Server hardening lives in the Ansible setup.
+      Access, data, attacks, privacy. Safety is folded in: for example data about children,
+      harmful advice from an AI. Server hardening lives in the infrastructure-as-code tool.
       ISO 25010: security; safety where it applies.
     '
     include * where tag is #q-security

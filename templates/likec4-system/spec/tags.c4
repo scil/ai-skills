@@ -66,8 +66,7 @@ specification {
   // ---- multi-dimension topics (a name coined here; one input to arc42 section 8) ----
   // Admission rule: it touches 2 or more quality dimensions AND has its own decision or test.
   // A rule that many parts share but that serves one dimension (logging) is not one.
-  tag x-page-cache { color #bcbd22 }
-  tag x-ai-handoff { color #bcbd22 }
+  // Each project declares its own x- tags in its own spec file (see examples/guesthouse/spec/topics.c4).
 
   // ---- data classes ----
   tag data-personal { color #e377c2 }   // identifies a person: privacy law applies

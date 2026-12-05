@@ -1,10 +1,10 @@
 # Coverage map
 
-This map links every item of the Logseq note `d/quality-dimensions`, and every theory it uses, to its place in the template. Each counterpart is one of these: an element kind, an element, a relationship kind, a tag, a metadata key, or a view.
+This map links every item of the Logseq note `d/quality-dimensions`, and every theory it uses, to its place in the template core or in this example. Each counterpart is one of these: an element kind, an element, a relationship kind, a tag, a metadata key, or a view.
 
-To trim the template for a project, find the item here and delete its counterparts. Then run `tools/check-model.mjs` (see README, "Trim for a project").
+To trim the template for a project, find the item here and delete its counterparts. Then run `tools/check-model.mjs` (see the template README, "Trim for a project").
 
-Notation: `kinds.c4` is `spec/kinds.c4`, `tags.c4` is `spec/tags.c4`. Model files are named by number, for example `30-application` is `model/30-application.c4`. Views are named by id.
+Notation: `kinds.c4` and `tags.c4` are the core files in the template's `spec/`; `topics.c4` is this example's `spec/topics.c4`. "README" is the template README. Model files are named by number, for example `30-application` is this example's `model/30-application.c4`. `docs/adr/` is this example's ADR folder; `docs/arc42.md` and `views/dimensions/` are in the template core. Views are named by id.
 
 ## 1. The note's 7 dimensions
 
@@ -91,7 +91,7 @@ Core has no tag. It is the structure itself.
 |---|---|
 | Single source of truth | principle `why.ssot`, element `delivery.repo`; one primary store per entity (tag `copy` on the others), one `owns` per entity, check warning on a write by a part that owns nothing in that store (tags `cache`, `read`) |
 | Limits in code and git hooks, less manual work | principle `why.rulesInCode`, element `delivery.hooks` |
-| Level of modularity | key `code` on each part, generated `model/generated/deptrac.yaml`; check warnings: calls into another container land on an interface, no call cycles, fan-out at most 7; ISO `maintainability.modularity` |
+| Level of modularity | key `code` on each part, generated `model/generated/layers.json` (and `deptrac.yaml` through `stacks/php/`); check warnings: calls into another container land on an interface, no call cycles, fan-out at most 7; ISO `maintainability.modularity` |
 | Upgrade and patch strategy | key `upgrade` on `delivery.iac` and on node `vps` |
 | Deployment | element `delivery.ci`, key `deploy`, view `oDeployRollback` |
 | Regular cleanup of old data | element `site.cleanupJob` (kind `job`), key `retention` on entities |
@@ -112,7 +112,7 @@ Core has no tag. It is the structure itself.
 
 | Note item | Counterpart |
 |---|---|
-| Definition, relation to dimensions | comment in `tags.c4`, README rule 5 |
+| Definition, relation to dimensions | comment in `tags.c4` and `topics.c4`, README rule 5 |
 | Admission rule: 2 or more dimensions and its own decision or test | README rule 5 |
 | Example: AI refusal and handoff (Security, Core, Cost) | tag `x-ai-handoff`, view `xAiHandoff`, view `sAiHandoff` |
 | Example: page cache (Speed, Reliability, Core, Security) | tag `x-page-cache`, view `xPageCache` |

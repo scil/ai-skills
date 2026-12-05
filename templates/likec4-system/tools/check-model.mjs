@@ -1,10 +1,15 @@
 // Checks a LikeC4 model made from this template.
 //
-// Usage: node tools/check-model.mjs [model folder] [--write]
+// Usage: node tools/check-model.mjs [project folder] [--write]
+// The project folder holds model/ and views/. It is the parent of tools/ by default.
+// If the folder has likec4.config.json, the check also loads its `include.paths` (for
+// example ../../spec in examples/guesthouse), as LikeC4 does. A subfolder with its own
+// likec4.config.json is another project, so the check skips it.
 // Needs @likec4/language-services (npm i -D @likec4/language-services). If it is installed
 // somewhere else, set LIKEC4_LS to that package folder.
 // --write rewrites the generated files model/generated/supports.c4 (check 6) and
-// model/generated/deptrac.yaml (check 7).
+// model/generated/layers.json (check 7). A stack adapter (stacks/<stack>/) turns
+// layers.json into the configuration of that stack's dependency tool.
 //
 // Checks:
 //   1. the files load with no errors
@@ -21,7 +26,7 @@
 //      each decision has reason, rejected, impact,
 //      verify, a `decides` and a `serves`; each risk has a mitigation and a `threatens`
 //      every `schedule` is a cron expression; no scheduled run of a deployed part falls inside
-//      the `maintenance` window (Tue 03:00-04:00) of a node it is deployed on; each element
+//      the `maintenance` window (for example Tue 03:00-04:00) of a node it is deployed on; each element
 //      or node with `capacity` has `verify` and a `goal` that names a goal element;
 //      the id of a job, queue, store, monitor or entity ends in its kind suffix (SUFFIX below);
 //      each id in a `see` key names an element;
@@ -42,16 +47,16 @@
 //        another interface or job (that one is its own entry point), at a container called as
 //        a whole (a restart, not a call into its code), and at delivery tools.
 //   7. code: the `code` globs of two parts overlap only if one part is inside the other.
-//      model/generated/deptrac.yaml must match the globs and the call edges; --write updates it.
-//      Each part with `code` is a deptrac layer. A layer may depend on the layers it calls
+//      model/generated/layers.json must match the globs and the call edges; --write updates it.
+//      Each part with `code` is a layer. A layer may depend on the layers it calls
 //      inside the same container, and on the layers nested inside it. A call between
 //      containers goes over the network, so it allows no code dependency.
 //   6. derived supporting actors: for each leaf use case, the outside systems (`external`)
 //      it depends on. Two sources, combined:
 //        call graph  start at the parts that realize the use case, and their children. Skip the
 //                    subtree of a child that realizes a different use case: its edges belong to
-//                    that use case (the `social` edge on pages.htmlHead.previewTags counts for share, not
-//                    for browse). A child with a `realizes` edge to this use case too is kept.
+//                    that use case (in the example, the `social` edge on pages.htmlHead.previewTags
+//                    counts for share, not for browse). A child with a `realizes` edge to this use case too is kept.
 //                    Downstream: follow call edges through interfaces, support components,
 //                    stores, queues and jobs (a queue also leads to the jobs that take from
 //                    it); stop at another featureComponent, which belongs to its own use cases.
@@ -99,16 +104,28 @@ const ISO = {
 };
 const ISO_ALL = Object.entries(ISO).flatMap(([c, subs]) => subs.map((s) => `${c}.${s}`));
 
+if (!existsSync(path.join(root, "model"))) {
+  console.log(`${root} has no model/ folder. Give a project folder, for example: node tools/check-model.mjs examples/guesthouse`);
+  process.exit(1);
+}
 const files = {};
-const walk = (d) => {
+const walk = (d, base, prefix) => {
   for (const e of readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
     if (e.isDirectory()) {
-      if (e.name !== "node_modules" && !e.name.startsWith(".")) walk(p);
-    } else if (/\.(c4|likec4)$/.test(e.name)) files[path.relative(root, p).split(path.sep).join("/")] = readFileSync(p, "utf8");
+      if (e.name === "node_modules" || e.name.startsWith(".") || existsSync(path.join(p, "likec4.config.json"))) continue;
+      walk(p, base, prefix);
+    } else if (/\.(c4|likec4)$/.test(e.name)) files[prefix + path.relative(base, p).split(path.sep).join("/")] = readFileSync(p, "utf8");
   }
 };
-walk(root);
+walk(root, root, "");
+const configPath = path.join(root, "likec4.config.json");
+const includePaths = existsSync(configPath) ? JSON.parse(readFileSync(configPath, "utf8")).include?.paths ?? [] : [];
+includePaths.forEach((rel, i) => {
+  const dir = path.resolve(root, rel);
+  if (!existsSync(dir)) { console.log(`include path not found: ${rel}`); process.exit(1); }
+  walk(dir, dir, `_include${i}/${path.basename(dir)}/`);
+});
 
 const problems = [];
 const fail = (msg) => { if (!problems.includes(msg)) problems.push(msg); };
@@ -132,7 +149,7 @@ const tagged = (x, t) => [...(x?.tags ?? [])].includes(t);
 const isPrimaryStore = (r) => !tagged(r, "copy") && !tagged(r.source, "copy");
 
 // ---- 2. declared but unused ----
-const spec = Object.entries(files).filter(([f]) => f.startsWith("spec/")).map(([, s]) => s.replace(/\/\/.*$/gm, "")).join("\n");
+const spec = Object.entries(files).filter(([f]) => /(^|\/)spec\//.test(f)).map(([, s]) => s.replace(/\/\/.*$/gm, "")).join("\n");
 const declared = (re) => [...spec.matchAll(re)].map((m) => m[1]);
 const usedKinds = new Set(elements.map((e) => e.kind));
 const usedRelKinds = new Set(relations.map((r) => r.kind).filter(Boolean));
@@ -194,7 +211,7 @@ for (const x of [...elements, ...relations]) {
 }
 
 // a kind suffix on ids whose plain noun could mean something in another layer
-// (the job `backupJob`, not `backup`, next to the use case `backUp`)
+// (in the example: the job `backupJob`, not `backup`, next to the use case `backUp`)
 const SUFFIX = { job: ["Job"], queue: ["Queue"], store: ["Store", "Db", "Cache"], monitor: ["Monitor"], entity: ["Rec"] };
 for (const e of elements) {
   const ends = SUFFIX[e.kind];
@@ -486,7 +503,7 @@ if (writeGenerated) {
   for (let i = problems.length - 1; i >= 0; i--) if (problems[i] === "unused relationship kind: supports") problems.splice(i, 1);
 }
 
-// ---- 7. code globs and the deptrac configuration ----
+// ---- 7. code globs and the layer rules ----
 const codeOf = new Map();
 for (const e of elements) {
   const c = meta(e).code;
@@ -510,33 +527,18 @@ for (const r of calls) {
   if (a && b && a !== b && containerOf(r.source.id) === containerOf(r.target.id)) allowed.get(a).add(b);
 }
 for (const a of codeIds) for (const b of codeIds) if (a !== b && within(b, a)) allowed.get(a).add(b);
-const globRegex = (g) => g.replace(/[.+^$()|\\]/g, "\\$&").replace(/\*\*\/?/g, "\0").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\0/g, ".*");
-const q = (s) => `'${s.replace(/'/g, "''")}'`;
-const dir = (g, pad) => [`${pad}- type: directory`, `${pad}  value: ${q(globRegex(g))}`];
-const deptrac = [
-  "# Generated by tools/check-model.mjs --write from the `code` globs and the call edges.",
-  "# Do not edit by hand. Paths are relative to the project root.",
-  "# One layer per part with `code`. A layer may depend on the layers it calls inside the same",
-  "# container, and on the layers nested inside it. Calls between containers go over the network.",
-  "deptrac:",
-  "  paths:",
-  ...[...new Set([...codeOf.values()].flat().map((g) => literalPrefix(g).split("/")[0]))].sort().map((d) => `    - ./${d}`),
-  "  layers:",
-];
-for (const id of codeIds) {
-  deptrac.push(`    - name: ${id}`, "      collectors:");
-  const inner = codeIds.filter((c) => c !== id && within(c, id)).flatMap((c) => codeOf.get(c));
-  for (const g of codeOf.get(id)) {
-    if (!inner.length) deptrac.push(...dir(g, "        "));
-    else deptrac.push("        - type: bool", "          must:", ...dir(g, "            "), "          must_not:", ...inner.flatMap((h) => dir(h, "            ")));
-  }
-}
-deptrac.push("  ruleset:");
-for (const id of codeIds) {
-  const to = [...allowed.get(id)].sort();
-  deptrac.push(to.length ? `    ${id}:` : `    ${id}: ~`, ...to.map((t) => `      - ${t}`));
-}
-if (codeIds.length) syncGenerated("model/generated/deptrac.yaml", deptrac.join("\n") + "\n", `${codeIds.length} layers`);
+// stack-neutral layer rules; a stack adapter (stacks/<stack>/) turns them into its tool's configuration
+const layerRules = {
+  generatedBy: "tools/check-model.mjs --write; do not edit by hand",
+  rule: "One layer per part with code globs. A layer may depend on the layers in allow: the layers it calls inside the same container, and the layers nested inside it. Calls between containers go over the network, so they allow no code dependency.",
+  layers: codeIds.map((id) => ({
+    name: id,
+    globs: codeOf.get(id),
+    exclude: codeIds.filter((c) => c !== id && within(c, id)).flatMap((c) => codeOf.get(c)),
+    allow: [...allowed.get(id)].sort(),
+  })),
+};
+if (codeIds.length) syncGenerated("model/generated/layers.json", JSON.stringify(layerRules, null, 2) + "\n", `${codeIds.length} layers`);
 
 console.log(`files ${Object.keys(files).length}, elements ${elements.length}, relationships ${relations.length}, infrastructure nodes ${deploymentNodes.length}, views ${[...model.views()].length}`);
 console.log(`ISO 25010 sub-characteristics with evidence: ${ISO_ALL.length - isoMissing.length} of ${ISO_ALL.length}`);

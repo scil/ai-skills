@@ -2,6 +2,8 @@
 
 arc42 skeleton. Each section names the LikeC4 views that hold its diagrams. If a section does not apply, leave it short.
 
+The view names are those of `examples/guesthouse`. A project uses its own names but keeps the prefixes: `svc` for a service, `s` for a scenario, `p` for a process, `o` for an operation, `x` for a multi-dimension topic, and `q`, `iso`, `cwe` for the dimension views.
+
 ## 1. Introduction and goals
 
 ### 1.1 Requirements overview
@@ -44,7 +46,7 @@ The principles, and the few big decisions with the goal, constraint or principle
 
 ## 6. Runtime view
 
-One subsection per use case flow: `sBooking`, `pDoubleCharge`, `sAiHandoff`, `sAnswer`, `sMachineVisit`, `oBackupRestore`, `oClearCache`, `oRestart`, `oDeployRollback`.
+One subsection per flow: the `s*` scenario, `p*` process and `o*` operations dynamic views (in the example: `sBooking`, `pDoubleCharge`, `oBackupRestore` and others).
 
 ## 7. Deployment view
 
@@ -52,7 +54,7 @@ Infrastructure is this template's name for what C4 and arc42 call the deployment
 
 ## 8. Cross-cutting concepts
 
-One subsection per `x-` tag (multi-dimension topic): `xPageCache`, `xAiHandoff`. Write the trade-off and link the decision and the test. Also data classes and retention: view `dataClasses`. Section 8 is wider than the `x-` tags: add the rules that many parts share, such as logging, error handling and input checks, even when they serve one dimension.
+One subsection per `x-` tag (multi-dimension topic), with its `x*` view (in the example: `xPageCache`, `xAiHandoff`). Write the trade-off and link the decision and the test. Also data classes and retention: view `dataClasses`. Section 8 is wider than the `x-` tags: add the rules that many parts share, such as logging, error handling and input checks, even when they serve one dimension.
 
 ## 9. Architecture decisions
 
