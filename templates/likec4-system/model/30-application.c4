@@ -13,6 +13,8 @@
 //            run falls inside the `maintenance` window of a node the part is deployed on.
 //   capacity the most load a part accepts. It needs `goal` (the id of the goal it serves) and
 //            `verify` (the test that proves the number); the check enforces both.
+//   idempotent  on each write entry point (an interface or a job that leads to a write, a queued
+//            message or an outside call): the key that makes a retry safe, or 'by nature: why'
 //   fanOut   accepted number of call targets, with the reason, for a part above the limit of 7
 //   others   idempotent, verify, rule, signals
 
@@ -42,7 +44,10 @@ model {
       }
       admin = interface 'Admin pages' 'WordPress admin, behind the owner sign-in' {
         #q-security
-        metadata { code 'web/admin/**' }
+        metadata {
+          code 'web/admin/**'
+          idempotent 'file hash: an upload of the same file again is skipped'
+        }
       }
       pages = featureComponent 'Public pages' 'Rooms, prices, map, FAQ, language and currency switch' {
         #q-speed #x-page-cache #iso-functional-suitability #iso-interaction-capability #iso-performance-efficiency
@@ -106,7 +111,10 @@ model {
 
       rest = interface 'REST API' 'JSON over HTTPS' {
         #q-security
-        metadata { code 'api/Http/**' }
+        metadata {
+          code 'api/Http/**'
+          idempotent 'Idempotency-Key header from each form submit; the answer is kept 24 hours and returned again for the same key'
+        }
       }
       mcp = interface 'MCP server' 'Room search for AI agents' {
         #q-reach #q-security #cwe-435 #planned
@@ -118,16 +126,25 @@ model {
       }
       payHook = interface 'Payment webhook' 'Signed callbacks from the provider' {
         #q-security #cwe-693
-        metadata { code 'api/Webhook/**' }
+        metadata {
+          code 'api/Webhook/**'
+          idempotent 'provider event id: an event seen before gets 200 and changes nothing'
+        }
       }
       signIn = interface 'Owner sign-in' 'Password and second factor; session cookie for the console' {
         #q-security #cwe-284
-        metadata { code 'api/SignIn/**' }
+        metadata {
+          code 'api/SignIn/**'
+          idempotent 'by nature: a second sign-in replaces the session'
+        }
       }
       // Jobs call the API through commands, so each owner changes its own data (one writer).
       ops = interface 'Operations commands' 'Command-line commands that jobs run' {
         #q-upkeep
-        metadata { code 'api/Cli/**' }
+        metadata {
+          code 'api/Cli/**'
+          idempotent 'by nature: each purge deletes rows older than a date'
+        }
       }
 
       booking = featureComponent 'Booking' 'Checks dates, holds the room' {
@@ -202,11 +219,13 @@ model {
     // Operations parts: they exist for Reliability and Upkeep, and they are real boxes
     mailJob = job 'Mail sender' 'Retries 3 times, then alerts' {
       #q-reliability #cwe-703
+      metadata { idempotent 'message id: a message already sent is skipped' }
     }
     backupJob = job 'Backup' 'Daily dump, copy offsite' {
       #q-reliability #q-upkeep #iso-reliability
       metadata {
         schedule '0 2 * * *'  // daily 02:00, low traffic, before the Tuesday maintenance window
+        idempotent 'by nature: the file name holds the date, so a rerun overwrites the same file'
         verify 'monthly restore drill into staging'
         iso 'reliability.recoverability'
       }
@@ -218,7 +237,10 @@ model {
     // The owner's entry point, so it is an interface, like html for guests and mcp for AI agents.
     console = interface 'Owner console' 'One place for the operations the owner runs' {
       #q-upkeep
-      metadata { fanOut '8: it is the hub for every owner operation' }
+      metadata {
+        fanOut '8: it is the hub for every owner operation'
+        idempotent 'reply id: a second send of the same reply is dropped; other operations call idempotent parts'
+      }
     }
     siteMonitor = monitor 'Monitor' 'Uptime, 5xx rate, slow pages, disk, memory' {
       #q-reliability #q-speed #iso-reliability #iso-maintainability
@@ -256,12 +278,12 @@ model {
   site.web.chatWidget -> site.api.rest 'asks'
   site.api.rest -> site.api.inputGuard 'checks every request' { #q-security }
   site.api.rest -> site.api.auth 'checks session and role' { #q-security }
-  site.api.mcp -> site.api.auth 'checks the agent key' { #q-security }
+  site.api.mcp -> site.api.auth 'checks the agent key' { #q-security #read }
   site.console -> site.api.signIn 'owner signs in' { #q-security }
   site.api.signIn -> site.api.auth 'checks password and second factor' { #q-security }
   site.api.rest -> site.api.booking 'routes'
   site.api.rest -> site.api.aiChat 'routes'
-  site.api.mcp -> site.api.booking 'reads free rooms'
+  site.api.mcp -> site.api.booking 'reads free rooms' { #read }
   site.api.payHook -> site.api.pay 'confirms'
   site.api.booking -> site.api.pay 'charges'
   site.api.booking -> site.mainDb 'reads, writes'

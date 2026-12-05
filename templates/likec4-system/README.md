@@ -68,6 +68,7 @@ C4 level 4 (code) is not modeled. Code-Zoom draws it from the code.
 15. Personal data has three roles, kept apart. The subject is the person the data is about: `metadata { subject }` on each `#data-personal` entity. The controller, who decides why the data is kept, is the site owner. A processor is an external that receives personal data: tag that edge `#data-personal`, and give the external a `dpa` key (its data processing agreement). The subject's rights are use cases (`offer.myData`), not `owns` edges.
 16. Each part with code has its own `code` globs. The globs of two parts overlap only if one part is inside the other. The check turns the globs and the call edges into a deptrac configuration (rule 13 runs the same way).
 17. An id carries its kind where a plain noun could mean something in another layer. A `job` ends in `Job` (`backupJob`, next to the use case `backUp`), a `queue` in `Queue`, a `store` in `Store`, `Db` or `Cache`, a `monitor` in `Monitor`, and an `entity` in `Rec` (`bookingRec`, next to the component `booking`). Components, interfaces and delivery tools keep plain names: they are the usual nouns of their layer. If you change a kind, rename the id, and the check finds the ids you missed.
+18. Every write entry point has `idempotent`. A write entry point is an `interface` or a `job` from which a chain of calls reaches a side effect: a write to a store, a message on a queue, or a call to an external. A retry, a double click or a redelivered message arrives there, so the protection sits there, not on the part that writes. Tag a read-only call edge `#read`, so the chain does not follow it.
 
 Core from the quality-dimensions note is not a tag. It is the structure itself. Users are stakeholders. Services and use cases are the offer. Features are `featureComponent` parts. The stack is the `technology` field and the infrastructure nodes. Decisions are the motivation layer.
 
@@ -96,7 +97,8 @@ Core from the quality-dimensions note is not a tag. It is the structure itself. 
 | `owner`, `mitigation` | risks | Who watches it, what reduces it |
 | `access` | bots | What robots.txt and the edge do with this visitor: `allow`, `limit` or `block`. What the visitor reads is not a key: it is a relationship from the bot to each interface. |
 | `schedule` | every part that runs on a timer (jobs, the monitor, delivery tools) | A cron expression, for example `0 2 * * *`. The check rejects other text. |
-| `rollback`, `idempotent` | operations parts | Run facts |
+| `rollback` | operations parts | Run facts |
+| `idempotent` | write entry points, and parts that call outside (`pay`) | The key that makes a retry safe (an event id, a message id, an `Idempotency-Key` header), or `by nature:` and the reason |
 | `status`, `reason`, `rejected`, `impact` | decisions | Rationale |
 | `priority`, `measure` | goals | Order and how it is measured |
 | `languages`, `currencies`, `localFormats`, `accessibility`, `devices`, `screens`, `operatingSystems`, `browsers` | people | Reach for people |
@@ -143,7 +145,7 @@ The set is built to be cut down. Remove whole pieces, then let the check find th
 ## Limits
 
 - `metadata` cannot be filtered or summed in a view. The cost numbers are in each element's details. Infrastructure nodes do not appear in element views, so their cost shows only in the infrastructure views.
-- LikeC4 does not check rules 6 to 11 and 14 to 17, and it cannot derive edges (rule 13). `tools/check-model.mjs` does both.
+- LikeC4 does not check rules 6 to 11 and 14 to 18, and it cannot derive edges (rule 13). `tools/check-model.mjs` does both.
 - The design warnings test the model, not the code. Deptrac tests the code against the model. The generated configuration was not run against real code in this template, because the sample has no code.
 - The names of the three ISO/IEC 25019 characteristics in the note are unconfirmed. The free ISO page confirms only that there are three.
 - In an unscoped view, `include * where tag is #x` also returns the top-level parent of each nested element (for example `site`).
@@ -159,7 +161,7 @@ The set is built to be cut down. Remove whole pieces, then let the check find th
 2. Every element kind, relationship kind and tag in `spec/` is used at least once.
 3. All 40 ISO/IEC 25010 sub-characteristics have evidence, and every `iso` value is a real sub-characteristic.
 4. Rules 6, 9, 10, 11, 17 and the inbound part of 14 hold, every `schedule` is a cron expression, every `capacity` has a `verify` and a real `goal`, no scheduled run of a deployed part falls inside a `maintenance` window of its node, every `featureComponent` realizes a use case, and every bot has a valid `access` value.
-5. It warns about a `supportComponent` part that nothing calls and a `job` with no schedule, caller or queue. It also warns about design signals: a call into another container that is not an interface, a call cycle, a call that writes a store where the caller owns no entity, an owner with no call edge to its primary store, a part with more than 7 call targets, a `#data-personal` entity with no `subject` person, and a processor with no `dpa`. A warning does not fail the check, because early designs often have such gaps.
+5. It warns about a `supportComponent` part that nothing calls and a `job` with no schedule, caller or queue. It also warns about design signals: a call into another container that is not an interface, a call cycle, a call that writes a store where the caller owns no entity, an owner with no call edge to its primary store, a part with more than 7 call targets, a `#data-personal` entity with no `subject` person, a processor with no `dpa`, and a write entry point with no `idempotent` (rule 18). A warning does not fail the check, because early designs often have such gaps.
 6. `model/generated/supports.c4` equals the derived `supports` edges (rule 13), and every `flow` names a dynamic view. It warns about a flow step with no model relationship, and about a use case with no flow whose parts also realize other use cases.
 7. No two `code` globs overlap, except a part and a part inside it, and `model/generated/deptrac.yaml` equals the configuration derived from the globs and the call edges (rule 16). Each part with `code` is a deptrac layer. A layer may depend on the layers it calls inside the same container, and on the layers nested inside it. A call between containers goes over the network, so it allows no code dependency.
 

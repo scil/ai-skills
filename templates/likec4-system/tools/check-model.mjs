@@ -32,7 +32,12 @@
 //        edge is #read or the store is #cache); an owner with no call edge to its entity's
 //        primary store; more than 7 call targets (a part may accept more with `fanOut`);
 //        a #data-personal entity with no `subject` person; an external that receives a
-//        #data-personal edge with no `dpa`.
+//        #data-personal edge with no `dpa`; a write entry point with no `idempotent`.
+//        A write entry point is an `interface` or a `job` from which a chain of calls reaches
+//        a side effect: a write to a store (not #read, not #cache), a message put on a queue,
+//        or a call to an external. The chain does not follow #read edges, and it stops at
+//        another interface or job (that one is its own entry point), at a container called as
+//        a whole (a restart, not a call into its code), and at delivery tools.
 //   7. code: the `code` globs of two parts overlap only if one part is inside the other.
 //      model/generated/deptrac.yaml must match the globs and the call edges; --write updates it.
 //      Each part with `code` is a deptrac layer. A layer may depend on the layers it calls
@@ -320,6 +325,31 @@ for (const e of elements) {
 }
 for (const r of relations) {
   if (tagged(r, "data-personal") && r.target.kind === "external" && !meta(r.target).dpa) warn(`processor with no dpa: ${r.target.id} receives personal data from ${r.source.id}`);
+}
+
+// idempotency at each write entry point: a retry, a double click or a redelivered message arrives there
+const ENTRY_KINDS = new Set(["interface", "job"]);
+const STOP_KINDS = new Set(["interface", "job", "system", "container", "webapp", "devtool", "external", ...OUTSIDE]);
+const sideEffect = (r) => {
+  const k = r.target.kind;
+  if (k === "store") return !tagged(r.target, "cache");
+  if (k === "queue") return r.source.kind !== "job"; // a job's edge to a queue takes from it
+  return k === "external";
+};
+for (const e of elements) {
+  if (!ENTRY_KINDS.has(e.kind) || meta(e).idempotent) continue;
+  const seen = new Set([e.id]);
+  const todo = [e.id];
+  let effect = null;
+  while (todo.length && !effect) {
+    const id = todo.shift();
+    for (const r of calls) {
+      if (r.source.id !== id || tagged(r, "read")) continue;
+      if (sideEffect(r)) { effect = r; break; }
+      if (!seen.has(r.target.id) && !STOP_KINDS.has(r.target.kind)) { seen.add(r.target.id); todo.push(r.target.id); }
+    }
+  }
+  if (effect) warn(`write entry point with no idempotent (the key that makes a retry safe, or 'by nature: ...'): ${e.id}, via ${effect.source.id} -> ${effect.target.id}`);
 }
 
 // ---- 6. derived supporting actors ----

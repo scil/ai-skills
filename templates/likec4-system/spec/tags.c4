@@ -79,7 +79,8 @@ specification {
   // Each entity has one primary store: one `stores` edge that is not #copy.
   tag copy { color #8c564b }   // on a store or a stores edge: a copy of data kept elsewhere (backup, replica)
   tag cache { color #8c564b }  // on a store or an external: data that can be rebuilt; any part may clear it
-  tag read { color #8c564b }   // on a call edge to a store: reads only, so the caller needs no `owns`
+  tag read { color #8c564b }   // on a call edge: reads only. To a store, the caller needs no `owns`;
+                               // the idempotency check does not follow it
 
   // ---- lifecycle ----
   tag planned
