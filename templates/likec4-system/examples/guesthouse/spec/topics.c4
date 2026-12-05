@@ -1,7 +1,0 @@
-// Multi-dimension topics of this project (README rule 5). Core tags are in the template's spec/.
-// Each topic touches 2 or more quality dimensions and has its own decision or test.
-
-specification {
-  tag x-page-cache { color #bcbd22 }  // Speed, Reliability, Core, Security
-  tag x-ai-handoff { color #bcbd22 }  // Security, Core, Cost
-}
