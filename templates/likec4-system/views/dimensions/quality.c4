@@ -8,13 +8,13 @@ views {
   view qReach {
     title 'Quality · Reach'
     description '
-      Every person and machine can find, open and use it.
+      Every person and machine that should use it can find it, open it and use it.
       People: languages, local formats and currency, accessibility, devices, screens,
-      operating systems, browsers, social sharing.
-      Machines: search crawlers, AI crawlers, AI agents through MCP, other bots;
-      SEO, robots.txt, sitemap, llms.txt, schema.org.
+      operating systems.
+      Machines: other systems that call it or read it, through documented interfaces.
       ISO 25010: interaction capability, flexibility.adaptability, compatibility.interoperability.
-      SEO is not in ISO 25010 or 25019.
+      Findability (for example SEO) is not in ISO 25010 or 25019.
+      For a web system, stacks/web/README.md lists the web items.
     '
     include * where tag is #q-reach
   }
@@ -23,12 +23,12 @@ views {
     title 'Quality · Speed'
     description '
       Response time, resource use, capacity. Cache only what is safe to cache;
-      never cache pages after login at the CDN.
+      never serve the data of one user from a cache that another user reads.
       Method (d/speed): find the bottleneck first (Amdahl, theory of constraints, Little law;
       latency is not throughput; memory hierarchy). Diagnose with USE, RED, the four golden
       signals, lab data and field data. Then pick a 4S technique: Shrink, Skip (cache),
       Scale (parallel, batch), Shift (when: earlier or later; where: nearer; how: cheaper).
-      Web targets: RAIL, critical rendering path, Core Web Vitals (LCP, INP, CLS).
+      Set targets per interface kind (stacks/web/README.md has the web targets).
       Facts: metadata speed on parts, signals and fieldData on the monitor.
       ISO 25010: performance efficiency, flexibility.scalability.
     '

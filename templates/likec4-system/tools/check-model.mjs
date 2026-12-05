@@ -17,8 +17,9 @@
 //      (after you trim a project, a kind or tag that nothing uses is a leftover)
 //   3. every ISO/IEC 25010:2023 sub-characteristic appears in some `metadata { iso }`,
 //      and every `iso` value is a real sub-characteristic
-//   4. model rules: each bot has `access` allow, limit or block; each service has a user;
-//      each call or `operates` edge from a person, bot or external into a system lands on an
+//   4. model rules: the rules of each included pack (stacks/web: each bot has `access` allow,
+//      limit or block); each service has a user (a person, or a user kind a pack adds);
+//      each call or `operates` edge from a user or an external into a system lands on an
 //      `interface` (outbound calls from the system need no interface);
 //      each leaf use case is realized (a parent use
 //      case is realized through its children); each `featureComponent` realizes a leaf use case;
@@ -109,13 +110,17 @@ if (!existsSync(path.join(root, "model"))) {
   process.exit(1);
 }
 const files = {};
+const loadedDirs = new Set(); // folders that gave .c4 files, to find packs
 const walk = (d, base, prefix) => {
   for (const e of readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
     if (e.isDirectory()) {
       if (e.name === "node_modules" || e.name.startsWith(".") || existsSync(path.join(p, "likec4.config.json"))) continue;
       walk(p, base, prefix);
-    } else if (/\.(c4|likec4)$/.test(e.name)) files[prefix + path.relative(base, p).split(path.sep).join("/")] = readFileSync(p, "utf8");
+    } else if (/\.(c4|likec4)$/.test(e.name)) {
+      files[prefix + path.relative(base, p).split(path.sep).join("/")] = readFileSync(p, "utf8");
+      loadedDirs.add(d);
+    }
   }
 };
 walk(root, root, "");
@@ -132,10 +137,29 @@ const fail = (msg) => { if (!problems.includes(msg)) problems.push(msg); };
 const warnings = [];
 const warn = (msg) => warnings.push(msg);
 
+// A pack (for example stacks/web) is a folder with spec/ and an optional rules.mjs. When the
+// check loads a pack's spec/ (from include.paths, or because the project copied the pack inside
+// its own folder), it also runs the pack's rules.mjs: user kinds, container kinds, own checks.
+const packs = [];
+for (const dir of loadedDirs) {
+  const rules = path.join(path.dirname(dir), "rules.mjs");
+  if (path.basename(dir) === "spec" && existsSync(rules)) packs.push(await import(pathToFileURL(rules).href));
+}
+
 const { fromSources } = await loadLanguageServices();
 const likec4 = await fromSources(files, { printErrors: false });
 for (const e of likec4.getErrors()) fail(`load: ${String(e.sourceFsPath ?? "").replace(/.*workspace./, "")}:${(e.range?.start.line ?? 0) + 1} ${e.message}`);
-const model = await likec4.computedModel();
+let model;
+try {
+  model = await likec4.computedModel();
+} catch (err) {
+  // LikeC4 can fail to build a model that has load errors (for example an element of a kind
+  // no spec declares, because a pack is missing from include.paths)
+  console.log(`${problems.length + 1} problem(s):`);
+  for (const p of problems) console.log(`  ${p}`);
+  console.log(`  the model could not be built: ${err.message}`);
+  process.exit(1);
+}
 
 const elements = [...model.elements()];
 const relations = [...model.relationships()];
@@ -176,11 +200,12 @@ const incoming = (id, kind) => relations.filter((r) => r.target.id === id && r.k
 const outgoing = (id, kind) => relations.filter((r) => r.source.id === id && r.kind === kind);
 const hasChildOfKind = (id, kind) => elements.some((c) => c.kind === kind && c.id.startsWith(id + "."));
 const isCall = (r) => !r.kind || r.kind === "async";
-const USERS = new Set(["person", "bot"]); // an external is a partner system, never a user
+// an external is a partner system, never a user; a pack can add user kinds
+const USERS = new Set(["person", ...packs.flatMap((p) => p.userKinds ?? [])]);
+for (const p of packs) p.check?.({ elements, relations, meta, fail, warn });
 for (const e of elements) {
   const m = meta(e);
   const leaf = !hasChildOfKind(e.id, "usecase");
-  if (e.kind === "bot" && !["allow", "limit", "block"].includes(m.access)) fail(`bot ${e.id}: access must be allow, limit or block`);
   if (e.kind === "service" && !relations.some((r) => r.target.id === e.id && USERS.has(r.source.kind))) fail(`service with no user: ${e.id}`);
   if (e.kind === "usecase" && leaf && !incoming(e.id, "realizes").length) fail(`leaf use case not realized: ${e.id}`);
   if (e.kind === "featureComponent" && !outgoing(e.id, "realizes").length) fail(`featureComponent realizes no use case: ${e.id}`);
@@ -378,7 +403,7 @@ for (const e of elements) {
 
 // idempotency at each write entry point: a retry, a double click or a redelivered message arrives there
 const ENTRY_KINDS = new Set(["interface", "job"]);
-const STOP_KINDS = new Set(["interface", "job", "system", "container", "webapp", "devtool", "external", ...OUTSIDE]);
+const STOP_KINDS = new Set(["interface", "job", "system", "container", ...packs.flatMap((p) => p.containerKinds ?? []), "devtool", "external", ...OUTSIDE]);
 const sideEffect = (r) => {
   const k = r.target.kind;
   if (k === "store") return !tagged(r.target, "cache");

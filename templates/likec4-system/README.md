@@ -11,7 +11,7 @@ The root holds the core: what every project uses, with no project names and no t
 | Folder | Holds | Rule for what goes in |
 |---|---|---|
 | `spec/`, `views/dimensions/`, `tools/`, `docs/arc42.md` | Core: element kinds, tags, the dimension views, the check script, the arc42 skeleton | General for any project and any stack |
-| `stacks/<stack>/` | Stack adapters. `stacks/php/` turns the layer rules into a deptrac configuration. | Depends on one language or tool |
+| `stacks/<stack>/` | Packs and adapters for one platform, language or tool. `stacks/web/` adds the web element kinds (`bot`, `webapp`) and their check rules. `stacks/php/` turns the layer rules into a deptrac configuration. | Depends on one platform, language or tool |
 | `examples/<project>/` | A whole project model. `examples/guesthouse/` is a small guesthouse site with booking and an AI chat (WordPress, PHP, MySQL). It gives every kind, tag and rule a working case. | Names one project's elements, technology or numbers |
 
 An example folder has `likec4.config.json`, which pulls in the core through `include.paths`. LikeC4 and the check then load the core and the example as one model. A project's own topic tags (`x-`) live in its own `spec/` file, because each project has different topics.
@@ -24,9 +24,9 @@ The element tree holds the layers. Each layer is a set of element kinds. The lay
 
 | Layer | Question | Element kinds | File |
 |---|---|---|---|
-| Stakeholders | Who uses it, what does it talk to? | `person`, `bot`, `external` | `model/10-stakeholders.c4` |
+| Stakeholders | Who uses it, what does it talk to? | `person`, `external` (`stacks/web` adds `bot`) | `model/10-stakeholders.c4` |
 | Offer | What does it give to whom? | `service`, `usecase` | `model/20-offer.c4` |
-| Application | What are its parts? | `system`, `container`, `webapp`, `store`, `queue`, `featureComponent`, `supportComponent`, `interface`, `job`, `monitor` | `model/30-application.c4` |
+| Application | What are its parts? | `system`, `container`, `store`, `queue` (`stacks/web` adds `webapp`), `featureComponent`, `supportComponent`, `interface`, `job`, `monitor` | `model/30-application.c4` |
 | Data | What does it know? | `entity` | `model/40-data.c4` |
 | Delivery | How is it built and shipped? | `devtool` | `model/50-delivery.c4` |
 | Motivation | Why is it like this? | `goal`, `constraint`, `principle`, `decision`, `risk` | `model/60-motivation.c4` |
@@ -68,7 +68,7 @@ C4 level 4 (code) is not modeled. Code-Zoom draws it from the code.
 3. If a quality is only a property of a part (for example modularity of the API), it is a tag on that part.
 4. Tag every element and relationship that a dimension touches. A part often carries several tags. The backup job is `#q-reliability #q-upkeep`.
 5. If a topic touches 2 or more quality dimensions and has its own decision or test, give it an `x-` tag. This template calls such a topic a multi-dimension topic (a name coined here). Its view indexes the facts. The facts stay on the elements. The test is the number of dimensions, not the number of parts. arc42 section 8 (cross-cutting concepts) is wider: it also holds rules that many parts share, such as logging or error handling. The `x-` topics are one input to that section.
-6. Every service has a user: a `person` or a `bot`. An `external` is a partner system, never a user. Every leaf use case (a use case with no child use cases) has at least one `realizes` relationship. A parent use case is realized through its children.
+6. Every service has a user: a `person`, or a user kind that a pack adds (`stacks/web` adds `bot`). An `external` is a partner system, never a user. Every leaf use case (a use case with no child use cases) has at least one `realizes` relationship. A parent use case is realized through its children.
 7. Use cases nest like a tree: a service holds user goals, and a use case can hold its steps. If a step is shared across branches, use `includes`. If behavior is optional, use `extension`. LikeC4 rejects a relationship between a use case and its own child.
 8. Every application part has a reason to exist, and its kind says which reason. A `featureComponent` realizes at least one use case. Some other part calls a `supportComponent` part. A `job` has a `schedule`, a caller, or a queue.
 9. Every entity has one primary store and one owner. The primary store is the one `stores` edge that is not tagged `#copy`. A backup or a replica is a second `stores` edge with `#copy` on the edge or on its store. The owner is the one part with an `owns` edge: only it writes the entity. Another part that needs a change calls the owner. For example, the cleanup job calls `site.api.ops`, and that interface asks each owner to purge its own data. A store tagged `#cache` holds data that can be rebuilt, so any part may clear it. A call edge tagged `#read` only reads.
@@ -76,7 +76,7 @@ C4 level 4 (code) is not modeled. Code-Zoom draws it from the code.
 11. Every risk has `mitigation` metadata and at least one `threatens` relationship.
 12. Facts that a view cannot filter (cost, capacity, schedules, retention) go in metadata.
 13. Never write a `supports` edge by hand. `node tools/check-model.mjs --write` derives them into `model/generated/supports.c4`. It starts at the parts that realize each leaf use case and follows the call edges. If the use case has a `flow` (its own, or a parent's), it keeps only the outside systems that also appear in the flow steps. If a part realizes several use cases, give each of those use cases a flow, or the result can be too wide. The parent still realizes its children's use cases: LikeC4 lifts each `realizes` edge to the parents. But when the script collects the outside systems for one use case, it skips the subtree of a child that realizes a different use case. For example, `pages` realizes `browse`, and its descendant `pages.htmlHead.previewTags` realizes `share`. The `social` edge on `previewTags` counts for `share`, not for `browse`. If a child also serves the parent's use case, add a second `realizes` edge from the child to that use case. The script then counts the child for both.
-14. Every edge from a `person`, `bot` or `external` into a system lands on an `interface`. The owner console is an interface too: it is the owner's entry point, like `html` for guests and `mcp` for AI agents. Calls from the system out to an external need no interface: the calling part is the contact point. Inside the system, a call into a part of another container also lands on an interface. For example, the console signs in through `site.api.signIn`, not straight into `site.api.auth`.
+14. Every edge from a user (a `person`, or a pack's user kind) or an `external` into a system lands on an `interface`. An owner console is an interface too: it is the owner's entry point, like the screens and APIs other users reach. Calls from the system out to an external need no interface: the calling part is the contact point. Inside the system, a call into a part of another container also lands on an interface. For example, the console signs in through `site.api.signIn`, not straight into `site.api.auth`.
 15. Personal data has three roles, kept apart. The subject is the person the data is about: `metadata { subject }` on each `#data-personal` entity. The controller, who decides why the data is kept, is usually the organization that runs the system. A processor is an external that receives personal data: tag that edge `#data-personal`, and give the external a `dpa` key (its data processing agreement). The subject's rights are use cases (in the example, `offer.myData`), not `owns` edges.
 16. Each part with code has its own `code` globs. The globs of two parts overlap only if one part is inside the other. The check turns the globs and the call edges into stack-neutral layer rules, `model/generated/layers.json` (rule 13 runs the same way). A stack adapter in `stacks/` turns those rules into the configuration of that stack's dependency tool.
 17. An id carries its kind where a plain noun could mean something in another layer. A `job` ends in `Job` (`backupJob`, next to the use case `backUp`), a `queue` in `Queue`, a `store` in `Store`, `Db` or `Cache`, a `monitor` in `Monitor`, and an `entity` in `Rec` (`bookingRec`, next to the component `booking`). Components, interfaces and delivery tools keep plain names: they are the usual nouns of their layer. If you change a kind, rename the id, and the check finds the ids you missed.
@@ -110,13 +110,12 @@ Core from the quality-dimensions note is not a tag. It is the structure itself. 
 | `plugins` | containers | Plugin limits. Module rules are not a key: the `code` globs and the call edges give the layer rules. |
 | `deploy`, `audit`, `install` | delivery tools | Delivery facts |
 | `owner`, `mitigation` | risks | Who watches it, what reduces it |
-| `access` | bots | What robots.txt and the edge do with this visitor: `allow`, `limit` or `block`. What the visitor reads is not a key: it is a relationship from the bot to each interface. |
 | `schedule` | every part that runs on a timer (jobs, the monitor, delivery tools) | A cron expression, for example `0 2 * * *`. The check rejects other text. |
 | `rollback` | operations parts | Run facts |
 | `idempotent` | write entry points, and parts that call outside (`pay`) | The key that makes a retry safe (an event id, a message id, an `Idempotency-Key` header), or `by nature:` and the reason |
 | `status`, `reason`, `rejected`, `impact` | decisions | Rationale |
 | `priority`, `measure` | goals | Order and how it is measured |
-| `languages`, `currencies`, `localFormats`, `accessibility`, `devices`, `screens`, `operatingSystems`, `browsers` | people | Reach for people |
+| `languages`, `currencies`, `localFormats`, `accessibility`, `devices`, `screens`, `operatingSystems` | people | Reach for people. Packs add keys (`stacks/web/README.md`). |
 
 ## Views
 
@@ -144,7 +143,7 @@ Every other view names the project's own elements, so each project writes its ow
 
 ## Use it in a project
 
-1. Copy the core to `architecture/` in the project: `spec/`, `views/dimensions/`, `tools/` and `docs/arc42.md`. Do not copy `examples/` or `stacks/`.
+1. Copy the core to `architecture/` in the project: `spec/`, `views/dimensions/`, `tools/` and `docs/arc42.md`. Do not copy `examples/`. From `stacks/`, copy only the packs the project needs, to `architecture/stacks/<name>/`. A web system copies `stacks/web/`; the check then runs its rules as well.
 2. Add the project's model in `architecture/model/` and its views in `architecture/views/`. You can copy the example's `model/` and `views/` as a start and replace its content, or write the files from scratch with the same names.
 3. Put the project's `x-` tags in `architecture/spec/topics.c4`. Keep the other spec files as they are.
 4. Fill the layers in order: stakeholders, offer, application, data, delivery, motivation, infrastructure. Tag the elements with their dimensions.
@@ -182,7 +181,7 @@ The set is built to be cut down. Remove whole pieces, then let the check find th
 1. The files load with no errors.
 2. Every element kind, relationship kind and tag in `spec/` is used at least once.
 3. All 40 ISO/IEC 25010 sub-characteristics have evidence, and every `iso` value is a real sub-characteristic.
-4. Rules 6, 9, 10, 11, 17 and the inbound part of 14 hold, every id in a `see` key names an element, every `schedule` is a cron expression, every `capacity` has a `verify` and a real `goal`, no scheduled run of a deployed part falls inside a `maintenance` window of its node, every `featureComponent` realizes a use case, and every bot has a valid `access` value.
+4. Rules 6, 9, 10, 11, 17 and the inbound part of 14 hold, every id in a `see` key names an element, every `schedule` is a cron expression, every `capacity` has a `verify` and a real `goal`, no scheduled run of a deployed part falls inside a `maintenance` window of its node, every `featureComponent` realizes a use case, and the rules of each loaded pack hold (`stacks/web`: every bot has a valid `access` value). A pack is a folder with `spec/` and `rules.mjs`; the check runs the rules of each pack whose `spec/` it loads.
 5. It warns about a `supportComponent` part that nothing calls and a `job` with no schedule, caller or queue. It also warns about design signals: a call into another container that is not an interface, a call cycle, a call that writes a store where the caller owns no entity, an owner with no call edge to its primary store, a part with more than 7 call targets, a `#data-personal` entity with no `subject` person, a processor with no `dpa`, a `#data-personal` entity with no `retention`, an entity with `retention` whose owner no `job` reaches (nothing purges it), and a write entry point with no `idempotent` (rule 18). A warning does not fail the check, because early designs often have such gaps.
 6. `model/generated/supports.c4` equals the derived `supports` edges (rule 13), and every `flow` names a dynamic view. It warns about a flow step with no model relationship, and about a use case with no flow whose parts also realize other use cases.
 7. No two `code` globs overlap, except a part and a part inside it, and `model/generated/layers.json` equals the layer rules derived from the globs and the call edges (rule 16). Each part with `code` is a layer. A layer may depend on the layers it calls inside the same container, and on the layers nested inside it. A call between containers goes over the network, so it allows no code dependency.

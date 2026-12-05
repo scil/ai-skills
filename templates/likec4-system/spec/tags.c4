@@ -12,8 +12,9 @@
 
 specification {
   // ---- quality ----
-  // Reach: every person and machine can find, open and use it. Interfaces, i18n, accessibility,
-  // devices, social sharing, crawlers, AI agents (MCP), SEO, robots.txt.
+  // Reach: every person and machine that should use it can find it, open it and use it.
+  // Interfaces, languages, accessibility, devices, other systems. stacks/web adds the web
+  // items (crawlers, AI agents, SEO, robots.txt).
   tag q-reach { color #17becf }
   // Speed: response time, resource use, capacity, caching.
   tag q-speed { color #2ca02c }
@@ -33,7 +34,7 @@ specification {
   // keep one set or both. Sub-characteristics go in `metadata { iso 'characteristic.sub' }`.
   // Mapping (note): Core -> functional-suitability; Speed -> performance-efficiency,
   // flexibility.scalability; Reach -> interaction-capability, flexibility.adaptability,
-  // compatibility.interoperability (SEO, not in ISO); Reliability -> reliability;
+  // compatibility.interoperability (findability, for example SEO, is not in ISO); Reliability -> reliability;
   // Security -> security, safety; Upkeep -> maintainability, flexibility.installability,
   // flexibility.replaceability, compatibility.co-existence; Cost -> none.
   tag iso-functional-suitability    // completeness, correctness, appropriateness

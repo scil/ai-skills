@@ -18,7 +18,7 @@ views {
 
   view cweInteraction {
     title 'Defects · Interaction and standards (435, 710)'
-    description '435: two correct parts that fail together, e.g. a correct site and a correct crawler.'
+    description '435: two correct parts that fail together, e.g. a correct server and a correct client that read a format differently.'
     include * where tag is #cwe-435 or tag is #cwe-710
   }
 }

@@ -2,6 +2,6 @@
   "name": "guesthouse",
   "title": "Guesthouse site (example)",
   "include": {
-    "paths": ["../../spec", "../../views/dimensions"]
+    "paths": ["../../spec", "../../views/dimensions", "../../stacks/web/spec"]
   }
 }

@@ -6,7 +6,7 @@ Stack: WordPress and PHP 8.3 for the web front end and the API, MySQL, Cloudflar
 
 | Path | Holds |
 |---|---|
-| `likec4.config.json` | The LikeC4 project. `include.paths` pulls in the template core (`../../spec`, `../../views/dimensions`). |
+| `likec4.config.json` | The LikeC4 project. `include.paths` pulls in the template core (`../../spec`, `../../views/dimensions`) and the web pack (`../../stacks/web/spec`). |
 | `spec/topics.c4` | This project's multi-dimension topic tags: `x-page-cache`, `x-ai-handoff` |
 | `model/` | The layers, one file each (see the template README, "Layers and dimensions") |
 | `model/generated/` | `supports.c4` and `layers.json` from `tools/check-model.mjs --write`; `deptrac.yaml` from `stacks/php/deptrac.mjs --write` |

@@ -1,0 +1,17 @@
+// Web pack: element kinds for a system that people and machines reach over the web.
+// A project loads it with the core: add "../../stacks/web/spec" (or its copy) to the
+// include.paths of likec4.config.json. tools/check-model.mjs then also runs ../rules.mjs.
+
+specification {
+  // A user kind: a machine that visits the site. Each kind of machine gets its own element,
+  // because each needs different rules (metadata access: allow, limit or block).
+  element bot {
+    notation 'Machine visitor: search crawler, AI crawler, AI agent, other bot'
+    style { shape person; color muted }
+  }
+  // A container kind: the user interface in a browser.
+  element webapp {
+    notation 'Container: user interface in a browser'
+    style { shape browser }
+  }
+}

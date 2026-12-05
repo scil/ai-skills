@@ -3,12 +3,12 @@
 //
 // The model describes the whole system, layer by layer (the layers follow ArchiMate:
 // motivation, business, application, data, technology, plus delivery):
-//   stakeholders  person, bot, external
-//                 person and bot are users: they reach a service. external is a partner
+//   stakeholders  person, external (a pack can add user kinds: stacks/web adds bot)
+//                 person is a user: it reaches a service. external is a partner
 //                 system (provider or caller), never a user; it takes part in use cases as
 //                 a supporting actor, and tools/check-model.mjs derives those `supports` edges.
 //   offer         area, service, usecase          what the system gives to whom
-//   application   system, container (webapp, store, queue), featureComponent, supportComponent, interface
+//   application   system, container (store, queue; stacks/web adds webapp), featureComponent, supportComponent, interface
 //   operations    job, monitor, and the owner console (an interface)   parts that keep it running
 // Every part needs a reason to exist, and its kind says which reason (C4 level 3 parts):
 //   featureComponent  delivers a use case: it must `realize` at least one leaf use case
@@ -26,10 +26,6 @@ specification {
   element person {
     notation 'Person: user, owner, operator'
     style { shape person }
-  }
-  element bot {
-    notation 'Machine visitor: search crawler, AI crawler, AI agent, other bot'
-    style { shape person; color muted }
   }
   element external {
     notation 'Outside system the project does not own'
@@ -59,10 +55,6 @@ specification {
   element container {
     notation 'Runs or stores data on its own (C4 level 2)'
   }
-  element webapp {
-    notation 'Container: user interface in a browser'
-    style { shape browser }
-  }
   element store {
     notation 'Container: database, file store, cache'
     style { shape cylinder }
@@ -79,7 +71,7 @@ specification {
     style { color muted }
   }
   element interface {
-    notation 'Interface: an entry point others call (page, API, MCP, webhook, file, admin console). Every inbound edge from outside lands on one'
+    notation 'Interface: an entry point others call (a screen, an API, a webhook, a file, a command, an admin console). Every inbound edge from outside lands on one'
     style { color sky }
   }
 

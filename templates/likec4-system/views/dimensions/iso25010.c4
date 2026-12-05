@@ -15,7 +15,7 @@ views {
   }
   view isoCompatibility {
     title 'ISO 25010 · Compatibility'
-    description 'co-existence (plugins do not conflict), interoperability (schema.org, APIs). Note dimensions: Upkeep, Reach.'
+    description 'co-existence (parts and plugins do not conflict), interoperability (standard formats, APIs). Note dimensions: Upkeep, Reach.'
     include * where tag is #iso-compatibility
   }
   view isoInteractionCapability {
