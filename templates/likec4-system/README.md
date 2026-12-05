@@ -1,6 +1,6 @@
 # LikeC4 whole-system template
 
-A LikeC4 model template for the whole structure of a system. The model describes the system layer by layer. The layers say who uses it, what it offers, and how it is built. They also say what data it keeps, how it is shipped, why it is like this, and where it runs. Quality is one dimension on top of that structure. Defects and cross-cutting concepts are two more.
+A LikeC4 model template for the whole structure of a system. The model describes the system layer by layer. The layers say who uses it, what it offers, and how it is built. They also say what data it keeps, how it is shipped, why it is like this, and where it runs. Quality is one dimension on top of that structure. Defects and multi-dimension topics are two more.
 
 The template is a full set. It covers every item of the Logseq note `d/quality-dimensions` and every theory the note uses. `docs/coverage.md` maps each item to its place in the files. A project copies the set and trims what it does not need (see "Trim for a project").
 
@@ -31,7 +31,7 @@ Tags hold the dimensions. A dimension cuts across all layers, so it is never a b
 | Quality, the note's terms | What does good mean? | `q-` | `views/dimensions/quality.c4` |
 | Quality, ISO/IEC 25010:2023 terms | What does good mean? | `iso-` (sub-characteristics in metadata `iso`) | `views/dimensions/iso25010.c4` |
 | Defects | How does it break? | `cwe-` (CWE-1000 pillars) | `views/dimensions/defects.c4` |
-| Cross-cutting concepts | Which topics span several parts? | `x-` | `views/dimensions/concepts.c4` |
+| Multi-dimension topics | Which topics touch 2 or more quality dimensions? | `x-` | `views/dimensions/concepts.c4` |
 | Data class | How careful must we be with this data? | `data-` | `views/40-data.c4` |
 
 ## Where the theories fit
@@ -43,7 +43,7 @@ The frame is ISO/IEC/IEEE 42010. Each other theory fills one slot. `docs/coverag
 | Stakeholders | stakeholders layer |
 | Concerns | goals, constraints, principles, risks, and the quality and defect tags |
 | Viewpoints | C4 levels 1 to 3 (application views), 4+1 views (runtime, delivery, infrastructure), offer and data views |
-| Correspondences | `realizes`, `stores`, `owns`, `decides`, `serves`, `threatens`, `verifies`, and the `x-` concept views |
+| Correspondences | `realizes`, `stores`, `owns`, `decides`, `serves`, `threatens`, `verifies`, and the `x-` topic views |
 | Rationale | `decision` elements and ADR files |
 | Document | arc42: each view title names its section (`docs/arc42.md`) |
 
@@ -55,7 +55,7 @@ C4 level 4 (code) is not modeled. Code-Zoom draws it from the code.
 2. If a part runs or stores data, it is a box, even when it exists for one quality: a backup job, a console, a monitor. It also carries the quality tag.
 3. If a quality is only a property of a part (for example modularity of the API), it is a tag on that part.
 4. Tag every element and relationship that a dimension touches. A part often carries several tags. The backup job is `#q-reliability #q-upkeep`.
-5. If a topic touches 2 or more dimensions or layers and has its own decision or test, give it an `x-` tag. Its view indexes the facts. The facts stay on the elements.
+5. If a topic touches 2 or more quality dimensions and has its own decision or test, give it an `x-` tag. This template calls such a topic a multi-dimension topic (a name coined here). Its view indexes the facts. The facts stay on the elements. The test is the number of dimensions, not the number of parts. arc42 section 8 (cross-cutting concepts) is wider: it also holds rules that many parts share, such as logging or error handling. The `x-` topics are one input to that section.
 6. Every service has a user: a `person` or a `bot`. An `external` is a partner system, never a user. Every leaf use case (a use case with no child use cases) has at least one `realizes` relationship. A parent use case is realized through its children.
 7. Use cases nest like a tree: a service holds user goals, and a use case can hold its steps. If a step is shared across branches, use `includes`. If behavior is optional, use `extension`. LikeC4 rejects a relationship between a use case and its own child.
 8. Every application part has a reason to exist, and its kind says which reason. A `featureComponent` realizes at least one use case. Some other part calls a `supportComponent` part. A `job` has a `schedule`, a caller, or a queue.
@@ -126,7 +126,7 @@ Core from the quality-dimensions note is not a tag. It is the structure itself. 
 ## Use it in a project
 
 1. Copy the folder to `architecture/` in the project.
-2. Keep `spec/` as it is. Add `x-` tags for the project's concepts.
+2. Keep `spec/` as it is. Add `x-` tags for the project's multi-dimension topics.
 3. Fill the layers in order: stakeholders, offer, application, data, delivery, motivation, infrastructure.
 4. Tag the elements with their dimensions.
 5. Run `node tools/check-model.mjs architecture --write` to generate the `supports` edges and the deptrac configuration.

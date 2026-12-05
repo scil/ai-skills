@@ -108,7 +108,7 @@ Core has no tag. It is the structure itself.
 | Hardware: memory, storage, bandwidth | keys `memory`, `storage`, `bandwidth` on node `vps` |
 | Whole dimension | tag `q-cost`, view `qCost`, tag `cwe-400` |
 
-### Cross-cutting concepts (横切概念)
+### Multi-dimension topics (多维话题)
 
 | Note item | Counterpart |
 |---|---|
@@ -214,7 +214,7 @@ All pillars are tags `cwe-*`, with views `cweSecurity`, `cweResources`, `cweLogi
 | 5 Building block view | views `containers`, `webParts`, `apiParts`, `operationsParts`, `dataStores`, `development` |
 | 6 Runtime view | dynamic views |
 | 7 Deployment view | infrastructure views `oProduction`, `oStaging` |
-| 8 Cross-cutting concepts | `x-` tags and views, view `dataOwners`, view `dataClasses`, principles |
+| 8 Cross-cutting concepts | `x-` tags and views (multi-dimension topics, one input), view `dataOwners`, view `dataClasses`, principles |
 | 9 Architecture decisions | view `decisions`, `docs/adr/` |
 | 10 Quality requirements | `q*` and `iso*` views, goals |
 | 11 Risks and technical debt | kind `risk`, relationship `threatens`, view `risks`, `cwe*` views |
@@ -265,4 +265,4 @@ Q42 has 9 top dimensions (quality.arc42.org/dimensions, checked 2026-12-04). It 
 |---|---|
 | A part for one dimension is a box, its dimension is a tag | README rules 2 and 3 |
 | Put two systems side by side to see blind spots | this map, sections 2 to 9 |
-| Facts live in dimensions, concepts only link | README rule 5, `x-` views |
+| Facts live in dimensions, topics only link | README rule 5, `x-` views |

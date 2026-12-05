@@ -4,7 +4,7 @@
 //   q-     quality        "what does good mean"  (the note's own dimensions)
 //   iso-   quality        the same question in ISO/IEC 25010:2023 terms
 //   cwe-   defects        "how does it break"   (MITRE CWE-1000 pillars)
-//   x-     cross-cutting concept, index only    (add one per project concept)
+//   x-     multi-dimension topic, index only    (add one per project topic)
 //   data-  data class     "how careful must we be with it"
 //
 // Core (users, services, outputs, use cases, features, stack, decisions) is not a tag:
@@ -63,8 +63,9 @@ specification {
   tag cwe-710 { color #7f7f7f }  // improper adherence to coding standards
   tag cwe-400 { color #7f7f7f }  // uncontrolled resource consumption (under 664)
 
-  // ---- cross-cutting concepts (arc42 section 8) ----
-  // Admission rule: it touches 2 or more dimensions or layers AND has its own decision or test.
+  // ---- multi-dimension topics (a name coined here; one input to arc42 section 8) ----
+  // Admission rule: it touches 2 or more quality dimensions AND has its own decision or test.
+  // A rule that many parts share but that serves one dimension (logging) is not one.
   tag x-page-cache { color #bcbd22 }
   tag x-ai-handoff { color #bcbd22 }
 

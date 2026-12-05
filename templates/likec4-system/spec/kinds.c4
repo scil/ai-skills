@@ -18,7 +18,7 @@
 //   delivery      devtool                         how it is built, checked, shipped
 //   motivation    goal, constraint, principle, decision, risk   why it is like this
 //   infrastructure  deployment node kinds below   where it runs (C4 and arc42: deployment view)
-// Quality, defects and cross-cutting concepts are not layers. They are tags (spec/tags.c4)
+// Quality, defects and multi-dimension topics are not layers. They are tags (spec/tags.c4)
 // that sit on elements of any layer.
 
 specification {

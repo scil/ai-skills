@@ -52,7 +52,7 @@ Infrastructure is this template's name for what C4 and arc42 call the deployment
 
 ## 8. Cross-cutting concepts
 
-One subsection per `x-` tag: `xPageCache`, `xAiHandoff`. Write the trade-off and link the decision and the test. Also data classes and retention: view `dataClasses`.
+One subsection per `x-` tag (multi-dimension topic): `xPageCache`, `xAiHandoff`. Write the trade-off and link the decision and the test. Also data classes and retention: view `dataClasses`. Section 8 is wider than the `x-` tags: add the rules that many parts share, such as logging, error handling and input checks, even when they serve one dimension.
 
 ## 9. Architecture decisions
 

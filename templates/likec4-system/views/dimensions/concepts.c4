@@ -1,9 +1,9 @@
-// Cross-cutting concepts (arc42 section 8): index views only.
-// Facts live on the elements; the view collects them, with the concept's trade-off.
+// Multi-dimension topics (README rule 5; one input to arc42 section 8): index views only.
+// Facts live on the elements; the view collects them, with the topic's trade-off.
 
 views {
   view xPageCache {
-    title 'Concept · Page cache'
+    title 'Topic · Page cache'
     description '
       Trade-off: anonymous pages are fast and survive an origin outage; pages after login
       are never cached, or one guest sees another guest data. Decision: why.decEdgeCache.
@@ -12,7 +12,7 @@ views {
   }
 
   view xAiHandoff {
-    title 'Concept · AI refusal and handoff'
+    title 'Topic · AI refusal and handoff'
     description '
       Trade-off: the AI answers most questions at low cost; it refuses medical, legal and
       unconfirmed price questions and hands them to the owner. Decision: why.decAiHandoff.
