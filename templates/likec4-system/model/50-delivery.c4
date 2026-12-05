@@ -1,0 +1,61 @@
+// Delivery: how the system is built, checked and shipped (4+1 development view).
+// These tools are outside production, so standard C4 leaves them out. They are a system here
+// because Upkeep depends on them.
+
+model {
+  delivery = system 'Delivery' 'How code is checked, built and shipped' {
+    #q-upkeep
+
+    repo = devtool 'Git repository' 'Single source of truth for code, config, docs and this model' {
+      #q-upkeep
+    }
+    hooks = devtool 'Git hooks and lint' 'Rules in code, not in memory' {
+      #q-upkeep #cwe-710 #iso-maintainability
+      metadata { iso 'maintainability.modifiability' }
+    }
+    e2e = devtool 'E2E tests' 'Main journeys, with screenshots' {
+      #q-upkeep #iso-maintainability
+      metadata {
+        rule 'tests run against staging; they never disturb production or its statistics'
+        iso 'maintainability.testability'
+      }
+    }
+    docs = devtool 'Docs' 'arc42 document, ADRs, this LikeC4 model' {
+      #q-upkeep
+      metadata { rule 'a change that alters a view also updates the model in the same commit' }
+    }
+    ci = devtool 'CI pipeline' 'Build, test, deploy, roll back' {
+      #q-upkeep #q-reliability
+      metadata {
+        deploy 'tag a release; CI deploys it to staging, then to production'
+        rollback 'redeploy the previous release tag'
+      }
+    }
+    load = devtool 'Load tests' 'k6 scripts that prove each capacity number' {
+      #q-speed #q-cost
+      metadata { rule 'run on a production-size server built by delivery.iac; staging is smaller and proves nothing about capacity' }
+    }
+    iac = devtool 'Server setup as code' 'Ansible: hardening, patches, upgrades, audits, log rotation' {
+      #q-upkeep #q-security #iso-flexibility
+      metadata {
+        schedule '0 3 * * 2'  // OS patches and restarts run inside the Tuesday maintenance window
+        upgrade 'OS patches weekly; PHP minor monthly; major after a staging test'
+        audit 'audit, report, write status per environment (Ansible-for-Web)'
+        install 'one command builds a new server or a local copy'
+        iso 'flexibility.installability'
+      }
+    }
+  }
+
+  delivery.hooks -> delivery.repo 'checks commits'
+  delivery.ci -> delivery.repo 'builds from'
+  delivery.docs -> delivery.repo 'lives in'
+  delivery.ci -> delivery.e2e 'runs'
+  delivery.ci -> delivery.load 'runs before a release'
+  delivery.load -[verifies]-> site.api 'capacity'
+  delivery.ci -> site.web 'deploys' { #q-upkeep }
+  delivery.ci -> site.api 'deploys' { #q-upkeep }
+  delivery.e2e -[verifies]-> offer.book.bookPay 'booking journey, screenshots'
+  delivery.e2e -[verifies]-> offer.discover.browse 'rooms page on 3 screen sizes'
+  delivery.iac -> site 'sets up, patches and audits servers' { #q-security #q-upkeep }
+}

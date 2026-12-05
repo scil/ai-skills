@@ -1,0 +1,14 @@
+// Infrastructure viewpoint (ArchiMate technology; 4+1 physical, called operations here; C4 deployment; arc42 section 7).
+// Hardware stack, cost, capacity and maintenance windows are metadata on the nodes.
+
+views {
+  deployment view oProduction {
+    title 'arc42 7 · 4+1 physical (operations) · C4 deployment · Production'
+    include prod.**
+  }
+
+  deployment view oStaging {
+    title 'arc42 7 · 4+1 physical (operations) · Staging: e2e tests, restore drills, upgrade trials'
+    include staging.**
+  }
+}

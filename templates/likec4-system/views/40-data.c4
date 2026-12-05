@@ -1,0 +1,19 @@
+// Data viewpoint: what the system knows, where it is kept, who may change it.
+
+views {
+  view dataStores of data {
+    title 'arc42 5 / 8 · 4+1 logical · Data: where each entity is kept'
+    include data.*, * -> data.* where kind is stores
+  }
+
+  view dataOwners of data {
+    title 'arc42 8 · Data: the only part that may change each entity'
+    include data.*, * -> data.* where kind is owns
+  }
+
+  view dataClasses {
+    title 'arc42 8 · Data classes: personal and sensitive data'
+    description 'Retention, privacy and consent rules are metadata on each entity.'
+    include * where tag is #data-personal or tag is #data-sensitive
+  }
+}

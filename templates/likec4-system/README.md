@@ -1,0 +1,173 @@
+# LikeC4 whole-system template
+
+A LikeC4 model template for the whole structure of a system. The model describes the system layer by layer. The layers say who uses it, what it offers, and how it is built. They also say what data it keeps, how it is shipped, why it is like this, and where it runs. Quality is one dimension on top of that structure. Defects and cross-cutting concepts are two more.
+
+The template is a full set. It covers every item of the Logseq note `d/quality-dimensions` and every theory the note uses. `docs/coverage.md` maps each item to its place in the files. A project copies the set and trims what it does not need (see "Trim for a project").
+
+The example is a small guesthouse site with booking and an AI chat. It exists so that every kind, tag and rule has a working case.
+
+## Layers and dimensions
+
+The model has two parts.
+
+The element tree holds the layers. Each layer is a set of element kinds. The layers follow ArchiMate (motivation, business, application, data, technology), with delivery added from the 4+1 development view. This template calls the technology layer infrastructure, so that it is not confused with delivery. Infrastructure is this template's name for what C4 and arc42 call the deployment view. Delivery is how code gets to production. Infrastructure is where it runs.
+
+| Layer | Question | Element kinds | File |
+|---|---|---|---|
+| Stakeholders | Who uses it, what does it talk to? | `person`, `bot`, `external` | `model/10-stakeholders.c4` |
+| Offer | What does it give to whom? | `service`, `usecase` | `model/20-offer.c4` |
+| Application | What are its parts? | `system`, `container`, `webapp`, `store`, `queue`, `featureComponent`, `supportComponent`, `interface`, `job`, `monitor` | `model/30-application.c4` |
+| Data | What does it know? | `entity` | `model/40-data.c4` |
+| Delivery | How is it built and shipped? | `devtool` | `model/50-delivery.c4` |
+| Motivation | Why is it like this? | `goal`, `constraint`, `principle`, `decision`, `risk` | `model/60-motivation.c4` |
+| Infrastructure | Where does it run? | `environment`, `zone`, `node` | `model/70-infrastructure.c4` |
+
+Relationships connect the layers. A part `realizes` a use case. A use case `includes` a shared step, or adds optional behavior to a base use case with `extension`. A store `stores` an entity. One part `owns` each entity. A decision `decides` a part and `serves` a goal, a constraint or a principle. A risk `threatens` a part or a goal. A test `verifies` a use case. An outside system `supports` a use case. The check script generates these edges, so nobody writes them by hand.
+
+Tags hold the dimensions. A dimension cuts across all layers, so it is never a box.
+
+| Dimension | Question | Tag prefix | Views |
+|---|---|---|---|
+| Quality, the note's terms | What does good mean? | `q-` | `views/dimensions/quality.c4` |
+| Quality, ISO/IEC 25010:2023 terms | What does good mean? | `iso-` (sub-characteristics in metadata `iso`) | `views/dimensions/iso25010.c4` |
+| Defects | How does it break? | `cwe-` (CWE-1000 pillars) | `views/dimensions/defects.c4` |
+| Cross-cutting concepts | Which topics span several parts? | `x-` | `views/dimensions/concepts.c4` |
+| Data class | How careful must we be with this data? | `data-` | `views/40-data.c4` |
+
+## Where the theories fit
+
+The frame is ISO/IEC/IEEE 42010. Each other theory fills one slot. `docs/coverage.md` has the full map for each theory: the note's dimensions, ISO/IEC 25010 and 25019, 4+1, CWE-1000, C4, arc42, 42010, ArchiMate and Q42.
+
+| 42010 slot | Filled by |
+|---|---|
+| Stakeholders | stakeholders layer |
+| Concerns | goals, constraints, principles, risks, and the quality and defect tags |
+| Viewpoints | C4 levels 1 to 3 (application views), 4+1 views (runtime, delivery, infrastructure), offer and data views |
+| Correspondences | `realizes`, `stores`, `owns`, `decides`, `serves`, `threatens`, `verifies`, and the `x-` concept views |
+| Rationale | `decision` elements and ADR files |
+| Document | arc42: each view title names its section (`docs/arc42.md`) |
+
+C4 level 4 (code) is not modeled. Code-Zoom draws it from the code.
+
+## Rules
+
+1. The element tree holds structure only. Never nest elements under a dimension.
+2. If a part runs or stores data, it is a box, even when it exists for one quality: a backup job, a console, a monitor. It also carries the quality tag.
+3. If a quality is only a property of a part (for example modularity of the API), it is a tag on that part.
+4. Tag every element and relationship that a dimension touches. A part often carries several tags. The backup job is `#q-reliability #q-upkeep`.
+5. If a topic touches 2 or more dimensions or layers and has its own decision or test, give it an `x-` tag. Its view indexes the facts. The facts stay on the elements.
+6. Every service has a user: a `person` or a `bot`. An `external` is a partner system, never a user. Every leaf use case (a use case with no child use cases) has at least one `realizes` relationship. A parent use case is realized through its children.
+7. Use cases nest like a tree: a service holds user goals, and a use case can hold its steps. If a step is shared across branches, use `includes`. If behavior is optional, use `extension`. LikeC4 rejects a relationship between a use case and its own child.
+8. Every application part has a reason to exist, and its kind says which reason. A `featureComponent` realizes at least one use case. Some other part calls a `supportComponent` part. A `job` has a `schedule`, a caller, or a queue.
+9. Every entity has one primary store and one owner. The primary store is the one `stores` edge that is not tagged `#copy`. A backup or a replica is a second `stores` edge with `#copy` on the edge or on its store. The owner is the one part with an `owns` edge: only it writes the entity. Another part that needs a change calls the owner. For example, the cleanup job calls `site.api.ops`, and that interface asks each owner to purge its own data. A store tagged `#cache` holds data that can be rebuilt, so any part may clear it. A call edge tagged `#read` only reads.
+10. Every decision has `reason`, `rejected`, `impact` and `verify` metadata, at least one `decides` relationship, and one `serves` relationship.
+11. Every risk has `mitigation` metadata and at least one `threatens` relationship.
+12. Facts that a view cannot filter (cost, capacity, schedules, retention) go in metadata.
+13. Never write a `supports` edge by hand. `node tools/check-model.mjs --write` derives them into `model/generated/supports.c4`. It starts at the parts that realize each leaf use case and follows the call edges. If the use case has a `flow` (its own, or a parent's), it keeps only the outside systems that also appear in the flow steps. If a part realizes several use cases, give each of those use cases a flow, or the result can be too wide. The parent still realizes its children's use cases: LikeC4 lifts each `realizes` edge to the parents. But when the script collects the outside systems for one use case, it skips the subtree of a child that realizes a different use case. For example, `pages` realizes `browse`, and its descendant `pages.htmlHead.previewTags` realizes `share`. The `social` edge on `previewTags` counts for `share`, not for `browse`. If a child also serves the parent's use case, add a second `realizes` edge from the child to that use case. The script then counts the child for both.
+14. Every edge from a `person`, `bot` or `external` into a system lands on an `interface`. The owner console is an interface too: it is the owner's entry point, like `html` for guests and `mcp` for AI agents. Calls from the system out to an external need no interface: the calling part is the contact point. Inside the system, a call into a part of another container also lands on an interface. For example, the console signs in through `site.api.signIn`, not straight into `site.api.auth`.
+15. Personal data has three roles, kept apart. The subject is the person the data is about: `metadata { subject }` on each `#data-personal` entity. The controller, who decides why the data is kept, is the site owner. A processor is an external that receives personal data: tag that edge `#data-personal`, and give the external a `dpa` key (its data processing agreement). The subject's rights are use cases (`offer.myData`), not `owns` edges.
+16. Each part with code has its own `code` globs. The globs of two parts overlap only if one part is inside the other. The check turns the globs and the call edges into a deptrac configuration (rule 13 runs the same way).
+
+Core from the quality-dimensions note is not a tag. It is the structure itself. Users are stakeholders. Services and use cases are the offer. Features are `featureComponent` parts. The stack is the `technology` field and the infrastructure nodes. Decisions are the motivation layer.
+
+## Metadata keys
+
+| Key | Where | Meaning |
+|---|---|---|
+| `code` | application parts | Source globs, comma-separated, relative to the repository root. Code-Zoom reads this key. The check generates `model/generated/deptrac.yaml` from it. |
+| `fanOut` | parts | The number of call targets the part may have above the limit of 7, with the reason |
+| `subject` | `#data-personal` entities | The id of the person the data is about (the data subject) |
+| `dpa` | externals that receive personal data | The data processing agreement with that processor |
+| `output` | services | What the stakeholder gets |
+| `flow` | use cases | The dynamic views that show it |
+| `verify` | use cases, parts, decisions | The test or check that proves it |
+| `iso` | any element | ISO/IEC 25010:2023 sub-characteristics it is evidence for |
+| `fields`, `retention`, `privacy`, `rule` | entities | Content and data rules |
+| `maintenance` | nodes | The time slot when the node may go down, as `Tue 03:00-04:00`. It is not a function: the tool that patches (`delivery.iac`) has a `schedule` inside it. |
+| `restart` | nodes | What happens with no human (for example, systemd restarts a failed service). A restart by hand is an edge from the console. |
+| `capacity`, `goal` | parts, nodes | The most load it accepts, and the id of the goal that needs that number (for example `why.goalFast`). The check requires `goal` and `verify` with every `capacity`. |
+| `cost`, `memory`, `storage`, `bandwidth`, `upgrade` | externals, nodes | Infrastructure facts |
+| `speed` | parts | The 4S technique it applies (Shrink, Skip, Scale, Shift) |
+| `signals`, `fieldData`, `alerts` | monitor | What is measured and when it alerts |
+| `inUse` | services | Quality in use (ISO/IEC 25019) |
+| `plugins` | containers | Plugin limits. Module rules are not a key: the `code` globs and the call edges give the deptrac rules. |
+| `deploy`, `audit`, `install` | delivery tools | Delivery facts |
+| `owner`, `mitigation` | risks | Who watches it, what reduces it |
+| `access` | bots | What robots.txt and the edge do with this visitor: `allow`, `limit` or `block`. What the visitor reads is not a key: it is a relationship from the bot to each interface. |
+| `schedule` | every part that runs on a timer (jobs, the monitor, delivery tools) | A cron expression, for example `0 2 * * *`. The check rejects other text. |
+| `rollback`, `idempotent` | operations parts | Run facts |
+| `status`, `reason`, `rejected`, `impact` | decisions | Rationale |
+| `priority`, `measure` | goals | Order and how it is measured |
+| `languages`, `currencies`, `localFormats`, `accessibility`, `devices`, `screens`, `operatingSystems`, `browsers` | people | Reach for people |
+
+## Views
+
+| File | Views | arc42 section |
+|---|---|---|
+| `views/10-overview.c4` | `index`, `context` | 3 |
+| `views/20-offer.c4` | `services`, one `svc*` per service | 1.1, 3 |
+| `views/30-application.c4` | `containers`, `webParts`, `apiParts`, `interfaces`, `operationsParts` | 3.2, 5 |
+| `views/40-data.c4` | `dataStores`, `dataOwners`, `dataClasses` | 5, 8 |
+| `views/50-runtime.c4` | `s*` use cases, `p*` process, `o*` operations | 6 |
+| `views/60-infrastructure.c4` | `oProduction`, `oStaging` | 7 |
+| `views/70-delivery.c4` | `development` | 5, 8 |
+| `views/80-motivation.c4` | `why`, `decisions`, `risks` | 1.2, 2, 4, 9, 11 |
+| `views/dimensions/quality.c4` | `qReach`, `qSpeed`, `qReliability`, `qSecurity`, `qUpkeep`, `qCost` | 10 |
+| `views/dimensions/iso25010.c4` | one `iso*` view per characteristic | 10 |
+| `views/dimensions/defects.c4` | `cwe*` | 11 |
+| `views/dimensions/concepts.c4` | `x*` | 8 |
+
+## Use it in a project
+
+1. Copy the folder to `architecture/` in the project.
+2. Keep `spec/` as it is. Add `x-` tags for the project's concepts.
+3. Fill the layers in order: stakeholders, offer, application, data, delivery, motivation, infrastructure.
+4. Tag the elements with their dimensions.
+5. Run `node tools/check-model.mjs architecture --write` to generate the `supports` edges and the deptrac configuration.
+6. If the project uses PHP, copy `architecture/model/generated/deptrac.yaml` to the project root and run deptrac there. For other languages, write the same layers and rules for the project's own tool (for example dependency-cruiser).
+7. Run `npx likec4 start architecture` to see the views. This command downloads the `likec4` package from npm.
+8. Run the check (see "Check").
+
+## Trim for a project
+
+The set is built to be cut down. Remove whole pieces, then let the check find the leftovers.
+
+1. To drop a layer, delete its model file and its view file. For example, a project with no data model deletes `model/40-data.c4` and `views/40-data.c4`.
+2. To drop a dimension, delete its tag block in `spec/tags.c4` and its view file. LikeC4 then reports every element that still uses one of those tags. Remove the tags there.
+3. To pick one quality vocabulary, keep either the `q-` tags or the `iso-` tags. Delete the other block and its view file.
+4. To drop an element kind, delete it in `spec/kinds.c4`. LikeC4 reports every element of that kind.
+5. Run the check. It lists every kind, relationship kind and tag that nothing uses any more. Delete them, or keep them on purpose.
+6. Use `docs/coverage.md` to see what a deleted piece stood for. Delete its rows, so the map stays true for the project.
+
+## Limits
+
+- `metadata` cannot be filtered or summed in a view. The cost numbers are in each element's details. Infrastructure nodes do not appear in element views, so their cost shows only in the infrastructure views.
+- LikeC4 does not check rules 6 to 11 and 14 to 16, and it cannot derive edges (rule 13). `tools/check-model.mjs` does both.
+- The design warnings test the model, not the code. Deptrac tests the code against the model. The generated configuration was not run against real code in this template, because the sample has no code.
+- The names of the three ISO/IEC 25019 characteristics in the note are unconfirmed. The free ISO page confirms only that there are three.
+- In an unscoped view, `include * where tag is #x` also returns the top-level parent of each nested element (for example `site`).
+- After an arrow, `where kind is` filters by relationship kind, not element kind.
+- `view` is a keyword, so it cannot be a metadata key. The use case key is `flow`.
+- In a dynamic view, a step does not need a model relationship. The check warns about each step that has none.
+
+## Check
+
+`tools/check-model.mjs` checks seven things:
+
+1. The files load with no errors.
+2. Every element kind, relationship kind and tag in `spec/` is used at least once.
+3. All 40 ISO/IEC 25010 sub-characteristics have evidence, and every `iso` value is a real sub-characteristic.
+4. Rules 6, 9, 10, 11 and the inbound part of 14 hold, every `schedule` is a cron expression, every `capacity` has a `verify` and a real `goal`, no scheduled run of a deployed part falls inside a `maintenance` window of its node, every `featureComponent` realizes a use case, and every bot has a valid `access` value.
+5. It warns about a `supportComponent` part that nothing calls and a `job` with no schedule, caller or queue. It also warns about design signals: a call into another container that is not an interface, a call cycle, a call that writes a store where the caller owns no entity, an owner with no call edge to its primary store, a part with more than 7 call targets, a `#data-personal` entity with no `subject` person, and a processor with no `dpa`. A warning does not fail the check, because early designs often have such gaps.
+6. `model/generated/supports.c4` equals the derived `supports` edges (rule 13), and every `flow` names a dynamic view. It warns about a flow step with no model relationship, and about a use case with no flow whose parts also realize other use cases.
+7. No two `code` globs overlap, except a part and a part inside it, and `model/generated/deptrac.yaml` equals the configuration derived from the globs and the call edges (rule 16). Each part with `code` is a deptrac layer. A layer may depend on the layers it calls inside the same container, and on the layers nested inside it. A call between containers goes over the network, so it allows no code dependency.
+
+It needs `@likec4/language-services` (`npm i -D @likec4/language-services`). Then run:
+
+```
+node tools/check-model.mjs architecture
+```
+
+If the package is installed somewhere else, set `LIKEC4_LS` to its folder. After you change a part, a call edge, a realization, a flow or a `code` glob, run it once with `--write`.
+
+Last result, on 2026-12-04, with `@likec4/language-services` 1.61.1: 22 files, 117 elements, 177 relationships (23 of them derived `supports`), 8 infrastructure nodes, 54 views, 23 deptrac layers, 40 of 40 ISO sub-characteristics, 0 problems, 1 warning (the planned use case `cancel` has no flow).

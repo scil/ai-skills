@@ -1,0 +1,22 @@
+// Motivation viewpoint (42010 concerns and rationale; ArchiMate motivation;
+// arc42 sections 1.2, 2, 4, 9 and 11).
+
+views {
+  view why of why {
+    title 'arc42 1.2 / 2 / 4 · Goals, constraints, principles, decisions'
+    description 'Which decision serves which goal, constraint or principle.'
+    include why.*
+    exclude * where kind is risk
+  }
+
+  view decisions of why {
+    title 'arc42 9 · Decisions and what they shape'
+    include * where kind is decision, why.* -> site.** where kind is decides, why.* -> edge
+  }
+
+  view risks of why {
+    title 'arc42 11 · Risks and technical debt'
+    description 'Each risk has an owner and a mitigation (metadata).'
+    include * where kind is risk, why.* -> * where kind is threatens
+  }
+}

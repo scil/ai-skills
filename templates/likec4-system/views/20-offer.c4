@@ -1,0 +1,40 @@
+// Offer viewpoint: which stakeholders get which services, and which parts deliver each use case.
+// arc42 sections 1.1 and 3. One realization view per service.
+
+views {
+  view services of offer {
+    title 'arc42 1.1 · Services and who uses them'
+    include *, offer.*
+    exclude site, delivery
+  }
+
+  view svcDiscover of offer.discover {
+    title 'Service · Discover: use cases and the parts that deliver them'
+    include offer.discover.**, * -> offer.discover.** where kind is realizes, * -> offer.discover.** where kind is supports, * -> offer.discover.** where kind is verifies
+  }
+
+  view svcBook of offer.book {
+    title 'Service · Book: use cases and the parts that deliver them'
+    include offer.book.**, * -> offer.book.** where kind is realizes, * -> offer.book.** where kind is supports, * -> offer.book.** where kind is verifies
+  }
+
+  view svcAsk of offer.ask {
+    title 'Service · Ask: use cases and the parts that deliver them'
+    include offer.ask.**, * -> offer.ask.** where kind is realizes, * -> offer.ask.** where kind is supports
+  }
+
+  view svcMachine of offer.machine {
+    title 'Service · Machine access: use cases and the parts that deliver them'
+    include offer.machine.**, * -> offer.machine.** where kind is realizes, * -> offer.machine.** where kind is supports
+  }
+
+  view svcMyData of offer.myData {
+    title 'Service · My data: use cases and the parts that deliver them'
+    include offer.myData.**, * -> offer.myData.** where kind is realizes, * -> offer.myData.** where kind is supports
+  }
+
+  view svcRun of offer.run {
+    title 'Service · Run the site: use cases and the parts that deliver them'
+    include offer.run.**, * -> offer.run.** where kind is realizes, * -> offer.run.** where kind is supports
+  }
+}

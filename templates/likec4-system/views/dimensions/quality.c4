@@ -1,0 +1,78 @@
+// Quality dimension: one view per quality, across all layers (arc42 sections 1.2 and 10).
+// A view shows every tagged element: the parts that exist for the quality, the parts that only
+// have it as a property, and the goals and decisions about it.
+// ISO/IEC 25010:2023 detail is in each element's `metadata { iso ... }`.
+// Core has no view here: it is the offer and application viewpoints.
+
+views {
+  view qReach {
+    title 'Quality · Reach'
+    description '
+      Every person and machine can find, open and use it.
+      People: languages, local formats and currency, accessibility, devices, screens,
+      operating systems, browsers, social sharing.
+      Machines: search crawlers, AI crawlers, AI agents through MCP, other bots;
+      SEO, robots.txt, sitemap, llms.txt, schema.org.
+      ISO 25010: interaction capability, flexibility.adaptability, compatibility.interoperability.
+      SEO is not in ISO 25010 or 25019.
+    '
+    include * where tag is #q-reach
+  }
+
+  view qSpeed {
+    title 'Quality · Speed'
+    description '
+      Response time, resource use, capacity. Cache only what is safe to cache;
+      never cache pages after login at the CDN.
+      Method (d/speed): find the bottleneck first (Amdahl, theory of constraints, Little law;
+      latency is not throughput; memory hierarchy). Diagnose with USE, RED, the four golden
+      signals, lab data and field data. Then pick a 4S technique: Shrink, Skip (cache),
+      Scale (parallel, batch), Shift (when: earlier or later; where: nearer; how: cheaper).
+      Web targets: RAIL, critical rendering path, Core Web Vitals (LCP, INP, CLS).
+      Facts: metadata speed on parts, signals and fieldData on the monitor.
+      ISO 25010: performance efficiency, flexibility.scalability.
+    '
+    include * where tag is #q-speed
+  }
+
+  view qReliability {
+    title 'Quality · Reliability'
+    description '
+      Night and other set times, long runs, maintenance, restart, peak load.
+      When it fails: recovery tests, release rollback, backup and offsite backup,
+      monitoring and alerts. Idempotent operations.
+      ISO 25010: reliability (faultlessness, availability, fault tolerance, recoverability).
+    '
+    include * where tag is #q-reliability
+  }
+
+  view qSecurity {
+    title 'Quality · Security and Safety'
+    description '
+      Access, data, attacks, privacy. Safety is folded in: photos of children, privacy,
+      no medical advice from the AI. Server hardening lives in the Ansible setup.
+      ISO 25010: security; safety where it applies.
+    '
+    include * where tag is #q-security
+  }
+
+  view qUpkeep {
+    title 'Quality · Upkeep'
+    description '
+      Single source of truth. Rules in code and git hooks. Modularity.
+      Upgrade and patch strategy. Deployment. Cleanup of old data. Owner console.
+      Tests and docs; tests never disturb production or its statistics.
+      ISO 25010: maintainability, flexibility (installability, replaceability), compatibility.co-existence.
+    '
+    include * where tag is #q-upkeep
+  }
+
+  view qCost {
+    title 'Quality · Cost'
+    description '
+      Money, hardware, memory, storage, bandwidth. Numbers are metadata cost on elements
+      and infrastructure nodes. No ISO 25010 characteristic, no 4+1 view; CWE-400 is the nearest pillar.
+    '
+    include * where tag is #q-cost
+  }
+}

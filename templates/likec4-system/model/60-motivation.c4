@@ -1,0 +1,160 @@
+// Motivation: why the system is like this (42010 concerns and rationale; ArchiMate motivation;
+// arc42 sections 1, 2, 4, 9, 11). Goals are measurable targets. Constraints are fixed rules.
+// Principles apply to every change. Decisions carry reason, rejected options, impact and verify,
+// and link to what they shape and serve. Risks name what they threaten.
+
+model {
+  why = area 'Goals, constraints, decisions' {
+
+    // ---- goals: the top quality goals, each with a scenario (arc42 1.2) ----
+    goalOnce = goal 'A double click on Pay charges once' {
+      #q-reliability
+      metadata { priority '1' }
+    }
+    goalFast = goal 'Rooms page loads in under 1 s on a phone' {
+      #q-speed #q-reach
+      metadata { priority '2'; measure 'LCP p75 from field data' }
+    }
+    goalNoCard = goal 'No card data is ever stored' {
+      #q-security
+      metadata { priority '3' }
+    }
+    goalCheap = goal 'Runs for under 30 USD per month' {
+      #q-cost
+      metadata { priority '4' }
+    }
+
+    goalAgents = goal 'AI agents can find free rooms' {
+      #q-reach #planned
+      metadata { priority '5' }
+    }
+
+    // ---- constraints (arc42 2) ----
+    hostPhp = constraint 'Hosting runs PHP and MySQL only'
+    privacyLaw = constraint 'Privacy law: consent for guest photos, delete on request' {
+      #q-security
+    }
+    oneOwner = constraint 'One owner maintains the site, a few hours a month' {
+      #q-upkeep
+    }
+
+    // ---- principles (ArchiMate motivation; the note's Upkeep rules) ----
+    ssot = principle 'Single source of truth' {
+      #q-upkeep
+      metadata { rule 'each fact lives in one file; others link to it' }
+    }
+    rulesInCode = principle 'Rules in code and hooks, not in memory' {
+      #q-upkeep
+    }
+    cacheSafe = principle 'Cache only what is safe to cache' {
+      #q-speed #q-security #x-page-cache
+    }
+
+    // ---- risks and technical debt (arc42 11) ----
+    riskOneVps = risk 'One VPS: a host failure stops bookings' {
+      #q-reliability
+      metadata {
+        owner 'owner'
+        mitigation 'edge cache serves public pages; restore to a new VPS in under 2 hours'
+      }
+    }
+    riskProvider = risk 'Payment provider outage stops all sales' {
+      #q-reliability
+      metadata { mitigation 'none yet; show a clear message and keep the booking on hold' }
+    }
+    debtPlugins = risk 'Technical debt: plugins without tests' {
+      #q-upkeep
+      metadata { mitigation 'replace one plugin per quarter with tested code' }
+    }
+
+    // ---- decisions (arc42 9) ----
+    decEdgeCache = decision 'Cache public pages at the edge only' {
+      #q-speed #q-security #q-reliability #x-page-cache
+      metadata {
+        status 'accepted 2026-11'
+        reason 'Most visits are anonymous; the edge serves them even when the origin is down'
+        rejected 'Cache every page: shows one guest the booking of another after login'
+        impact 'Logged-in pages are slower; console has a clear-cache button'
+        verify 'e2e: after login, response has cf-cache-status BYPASS'
+      }
+      link ../docs/adr/0001-edge-cache.md 'ADR-0001'
+    }
+    decChargeOnce = decision 'Charge once per booking with an idempotency key' {
+      #q-reliability #cwe-664
+      metadata {
+        status 'accepted 2026-11'
+        reason 'A double click or a retry must not charge twice'
+        rejected 'Disable the button only: retries after a timeout still charge twice'
+        impact 'Payment calls carry the booking id; the provider rejects duplicates'
+        verify 'e2e: double-click Pay, one charge in the provider test dashboard'
+      }
+      link ../docs/adr/0002-idempotent-payment.md 'ADR-0002'
+    }
+    decAiHandoff = decision 'AI refuses some topics and hands off to the owner' {
+      #q-security #q-cost #x-ai-handoff
+      metadata {
+        status 'accepted 2026-11'
+        reason 'Wrong medical, legal or price answers hurt guests and the business'
+        rejected 'Answer everything; no chat at all'
+        impact 'Owner gets emails; token cost capped per month'
+        verify 'chat eval set: 20 refusal prompts, 20 normal prompts'
+      }
+    }
+    decNoCardData = decision 'Use a hosted payment page' {
+      #q-security
+      metadata {
+        status 'accepted'
+        reason 'Keeps the site out of PCI scope'
+        verify 'database scan finds no card numbers; payment page is on the provider domain'
+        rejected 'Own card form; save cards for repeat guests'
+        impact 'Repeat guests type the card again'
+      }
+    }
+    decWordpress = decision 'Build on WordPress' {
+      #q-upkeep #q-cost
+      metadata {
+        status 'accepted'
+        reason 'Runs on the PHP host; the owner can edit pages without code'
+        verify 'owner edits a page on staging without help'
+        rejected 'Static site plus a separate booking service; custom framework'
+        impact 'Plugin updates need a staging test; plugins must not conflict'
+      }
+    }
+    decMcp = decision 'Offer an MCP server to AI agents' {
+      #q-reach #planned
+      metadata {
+        status 'proposed'
+        reason 'Guests start to plan trips through AI assistants'
+        verify 'an MCP client test finds free rooms; write calls are refused'
+        rejected 'Rely on crawlers only: agents cannot search free rooms from crawled pages'
+        impact 'New attack surface; read-only and rate-limited at first'
+      }
+    }
+  }
+
+  // What each decision shapes
+  why.decEdgeCache -[decides]-> edge
+  why.decEdgeCache -[decides]-> site.pageCache
+  why.decChargeOnce -[decides]-> site.api.pay
+  why.decAiHandoff -[decides]-> site.api.aiChat
+  why.decNoCardData -[decides]-> site.api.pay
+  why.decWordpress -[decides]-> site.web
+  why.decMcp -[decides]-> site.api.mcp
+
+  // Which goal or constraint each decision serves
+  why.decEdgeCache -[serves]-> why.goalFast
+  why.decChargeOnce -[serves]-> why.goalOnce
+  why.decNoCardData -[serves]-> why.goalNoCard
+  why.decAiHandoff -[serves]-> why.goalCheap
+  why.decWordpress -[serves]-> why.hostPhp
+  why.decWordpress -[serves]-> why.oneOwner
+  why.decEdgeCache -[serves]-> why.cacheSafe
+  why.decWordpress -[serves]-> why.ssot
+  why.decMcp -[serves]-> why.goalAgents
+
+  // What each risk threatens
+  why.riskOneVps -[threatens]-> site
+  why.riskOneVps -[threatens]-> why.goalOnce
+  why.riskProvider -[threatens]-> payment
+  why.debtPlugins -[threatens]-> site.web
+}

@@ -1,0 +1,34 @@
+// Application viewpoint: C4 levels 2 and 3 (4+1 logical; arc42 section 5),
+// the interfaces, and the operations parts.
+
+views {
+  view containers of site {
+    title 'arc42 5.1 · C4 L2 · 4+1 logical · Containers'
+    include *, site.*
+    exclude offer, data, why, delivery
+  }
+
+  view webParts of site.web {
+    title 'arc42 5.2 · C4 L3 · Web front end'
+    include *, site.web.pages.*, site.web.pages.htmlHead.*
+    exclude offer, data, why
+  }
+
+  view apiParts of site.api {
+    title 'arc42 5.2 · C4 L3 · API'
+    include *
+    exclude offer, data, why
+  }
+
+  view interfaces {
+    title 'arc42 3.2 · Interfaces: every entry point and who calls it'
+    include * where kind is interface
+    include guest, owner, searchBot, aiCrawler, edge, social, aiAgent, payment, site.web.bookingForm, site.web.chatWidget, site.web.myDataForm, site.cleanup
+  }
+
+  view operationsParts of site {
+    title 'arc42 5 / 8 · Operations parts: jobs, console, monitor'
+    include site.*, owner, pager, offsite, email
+    exclude site.web, site.api, site.files
+  }
+}

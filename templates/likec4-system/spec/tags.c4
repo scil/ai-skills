@@ -1,0 +1,87 @@
+// Tags: dimensions that cut across the layers. Copy this file into every project.
+// The structure lives in the element tree (spec/kinds.c4). A tag never replaces a box.
+// All tags share one namespace, so each dimension has a prefix:
+//   q-     quality        "what does good mean"  (the note's own dimensions)
+//   iso-   quality        the same question in ISO/IEC 25010:2023 terms
+//   cwe-   defects        "how does it break"   (MITRE CWE-1000 pillars)
+//   x-     cross-cutting concept, index only    (add one per project concept)
+//   data-  data class     "how careful must we be with it"
+//
+// Core (users, services, outputs, use cases, features, stack, decisions) is not a tag:
+// it is the structure itself (stakeholders, offer, application, infrastructure, motivation).
+
+specification {
+  // ---- quality ----
+  // Reach: every person and machine can find, open and use it. Interfaces, i18n, accessibility,
+  // devices, social sharing, crawlers, AI agents (MCP), SEO, robots.txt.
+  tag q-reach { color #17becf }
+  // Speed: response time, resource use, capacity, caching.
+  tag q-speed { color #2ca02c }
+  // Reliability: night and other set times, long runs, maintenance, restart, peak load,
+  // recovery, rollback, backup and offsite backup, monitoring, idempotency.
+  tag q-reliability { color #ff7f0e }
+  // Security, with Safety folded in: access, data, attacks, privacy, children's photos.
+  tag q-security { color #d62728 }
+  // Upkeep: single source of truth, rules in code and hooks, modularity, upgrades and
+  // patches, deployment, cleanup, console, tests and docs.
+  tag q-upkeep { color #9467bd }
+  // Cost: money, hardware, memory, storage, bandwidth.
+  tag q-cost { color #8c564b }
+
+  // ---- quality, ISO/IEC 25010:2023 vocabulary: one tag per characteristic ----
+  // The q- tags are the note's own dimensions. The iso- tags are the standard. A project can
+  // keep one set or both. Sub-characteristics go in `metadata { iso 'characteristic.sub' }`.
+  // Mapping (note): Core -> functional-suitability; Speed -> performance-efficiency,
+  // flexibility.scalability; Reach -> interaction-capability, flexibility.adaptability,
+  // compatibility.interoperability (SEO, not in ISO); Reliability -> reliability;
+  // Security -> security, safety; Upkeep -> maintainability, flexibility.installability,
+  // flexibility.replaceability, compatibility.co-existence; Cost -> none.
+  tag iso-functional-suitability    // completeness, correctness, appropriateness
+  tag iso-performance-efficiency    // time-behaviour, resource-utilization, capacity
+  tag iso-compatibility             // co-existence, interoperability
+  tag iso-interaction-capability    // appropriateness-recognizability, learnability, operability,
+                                    // user-error-protection, user-engagement, inclusivity,
+                                    // user-assistance, self-descriptiveness
+  tag iso-reliability               // faultlessness, availability, fault-tolerance, recoverability
+  tag iso-security                  // confidentiality, integrity, non-repudiation, accountability,
+                                    // authenticity, resistance
+  tag iso-maintainability           // modularity, reusability, analysability, modifiability, testability
+  tag iso-flexibility               // adaptability, scalability, installability, replaceability
+  tag iso-safety                    // operational-constraint, risk-identification, fail-safe,
+                                    // hazard-warning, safe-integration
+
+  // ---- defects: CWE-1000 pillars ----
+  tag cwe-284 { color #7f7f7f }  // improper access control
+  tag cwe-435 { color #7f7f7f }  // improper interaction between multiple entities
+  tag cwe-664 { color #7f7f7f }  // improper control of a resource through its lifetime
+  tag cwe-682 { color #7f7f7f }  // incorrect calculation
+  tag cwe-691 { color #7f7f7f }  // insufficient control flow management
+  tag cwe-693 { color #7f7f7f }  // protection mechanism failure
+  tag cwe-697 { color #7f7f7f }  // incorrect comparison
+  tag cwe-703 { color #7f7f7f }  // improper check or handling of exceptional conditions
+  tag cwe-707 { color #7f7f7f }  // improper neutralization, e.g. injection
+  tag cwe-710 { color #7f7f7f }  // improper adherence to coding standards
+  tag cwe-400 { color #7f7f7f }  // uncontrolled resource consumption (under 664)
+
+  // ---- cross-cutting concepts (arc42 section 8) ----
+  // Admission rule: it touches 2 or more dimensions or layers AND has its own decision or test.
+  tag x-page-cache { color #bcbd22 }
+  tag x-ai-handoff { color #bcbd22 }
+
+  // ---- data classes ----
+  tag data-personal { color #e377c2 }   // identifies a person: privacy law applies
+  tag data-sensitive { color #e377c2 }  // payment, health, children: extra rules
+  // On an entity, #data-personal needs `metadata { subject }`: the person the data is about.
+  // On an edge to an external, personal data leaves the site: that external is a processor
+  // and needs `metadata { dpa }` (its data processing agreement).
+
+  // ---- data copies ----
+  // Each entity has one primary store: one `stores` edge that is not #copy.
+  tag copy { color #8c564b }   // on a store or a stores edge: a copy of data kept elsewhere (backup, replica)
+  tag cache { color #8c564b }  // on a store or an external: data that can be rebuilt; any part may clear it
+  tag read { color #8c564b }   // on a call edge to a store: reads only, so the caller needs no `owns`
+
+  // ---- lifecycle ----
+  tag planned
+  tag deprecated
+}

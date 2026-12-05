@@ -1,0 +1,335 @@
+// Application layer: the system tree (C4 levels 1 to 3, 4+1 logical, arc42 section 5).
+// Containers, their components (featureComponent or supportComponent) and interfaces, and the operations parts
+// (jobs, the owner console, monitor). If a part runs or stores data, it is a box here,
+// even when it exists for one quality dimension. Its dimension is a tag.
+// metadata keys used here:
+//   code     source globs, comma-separated (C4 level 4 lives in the code; Code-Zoom reads this key).
+//            Globs of two parts must not overlap unless one part is inside the other.
+//            tools/check-model.mjs --write turns them into a deptrac configuration.
+//   iso      ISO/IEC 25010:2023 sub-characteristics this part is evidence for
+//   speed    the 4S technique it applies (d/speed): Shrink, Skip, Scale, Shift when/where/how
+//   schedule a cron expression (minute hour day-of-month month day-of-week, local time) on
+//            every part that runs on a timer. The check rejects other text, and it fails if a
+//            run falls inside the `maintenance` window of a node the part is deployed on.
+//   capacity the most load a part accepts. It needs `goal` (the id of the goal it serves) and
+//            `verify` (the test that proves the number); the check enforces both.
+//   fanOut   accepted number of call targets, with the reason, for a part above the limit of 7
+//   others   idempotent, verify, rule, signals
+
+model {
+  site = system 'Guesthouse site' 'Rooms, booking, and questions for guests' {
+
+    web = webapp 'Web front end' 'Server-rendered pages' {
+      #q-reach #q-speed #q-upkeep #iso-interaction-capability #iso-flexibility #iso-compatibility #iso-performance-efficiency
+      technology 'PHP 8.3, WordPress'
+      metadata {
+        code 'web/**'
+        speed '4S Shrink: unused JS and CSS removed, srcset images; Shift when: lazy loading'
+        plugins 'at most 10 plugins; each tested together on staging'
+        iso 'interaction-capability.inclusivity, interaction-capability.user-engagement, flexibility.adaptability, compatibility.co-existence, performance-efficiency.resource-utilization'
+      }
+
+      html = interface 'HTML pages' 'HTTPS' {
+        #q-reach
+        metadata { code 'web/public/**' }
+      }
+      machineFiles = interface 'Machine files' 'robots.txt, sitemap.xml, llms.txt' {
+        #q-reach #cwe-435 #iso-compatibility
+        metadata {
+          code 'web/machine/**'
+          iso 'compatibility.interoperability'
+        }
+      }
+      admin = interface 'Admin pages' 'WordPress admin, behind the owner sign-in' {
+        #q-security
+        metadata { code 'web/admin/**' }
+      }
+      pages = featureComponent 'Public pages' 'Rooms, prices, map, FAQ, language and currency switch' {
+        #q-speed #x-page-cache #iso-functional-suitability #iso-interaction-capability #iso-performance-efficiency
+        metadata {
+          code 'web/pages/**'
+          iso 'functional-suitability.completeness, interaction-capability.appropriateness-recognizability, interaction-capability.self-descriptiveness, performance-efficiency.time-behaviour'
+        }
+
+        // What machines read from each page. Nesting says that the page templates produce it.
+        // `htmlHead` groups the parts by where they sit in HTML; its children stay separate because
+        // each serves a different reader and use case (search: index; social networks: share).
+        htmlHead = interface 'HTML head' 'What machines read from each page' {
+          #q-reach
+          metadata { code 'web/pages/head/**' }
+          searchTags = interface 'Search tags' 'title, meta description, canonical, hreflang' {
+            #q-reach
+          }
+          previewTags = interface 'Preview tags' 'Open Graph, Twitter cards (meta tags)' {
+            #q-reach
+          }
+          structuredData = interface 'Structured data' 'schema.org JSON-LD: guesthouse, rooms, prices' {
+            #q-reach #iso-compatibility
+            metadata { iso 'compatibility.interoperability' }
+          }
+        }
+      }
+      bookingForm = featureComponent 'Booking form' {
+        #cwe-691 #iso-interaction-capability
+        metadata {
+          code 'web/booking-form/**'
+          iso 'interaction-capability.user-error-protection, interaction-capability.learnability, interaction-capability.operability'
+        }
+      }
+      chatWidget = featureComponent 'Chat widget' {
+        #x-ai-handoff #iso-interaction-capability
+        metadata {
+          code 'web/chat-widget/**'
+          iso 'interaction-capability.user-assistance'
+        }
+      }
+      myDataForm = featureComponent 'My data form' 'Asks for the email; shows, exports, deletes' {
+        #q-security
+        metadata { code 'web/my-data/**' }
+      }
+      media = featureComponent 'Media library' 'Uploads and resizes photos; asks for consent' {
+        #q-security
+        metadata { code 'web/media/**' }
+      }
+    }
+
+    api = container 'API' 'Business logic' {
+      #q-upkeep #iso-maintainability #iso-performance-efficiency
+      technology 'PHP 8.3'
+      metadata {
+        code 'api/**'
+        capacity '50 requests per second at p95 under 300 ms'
+        goal 'why.goalFast'
+        verify 'delivery.load: load/api.k6.js on a production-size server'
+        iso 'maintainability.modularity, maintainability.reusability, performance-efficiency.capacity'
+      }
+
+      rest = interface 'REST API' 'JSON over HTTPS' {
+        #q-security
+        metadata { code 'api/Http/**' }
+      }
+      mcp = interface 'MCP server' 'Room search for AI agents' {
+        #q-reach #q-security #cwe-435 #planned
+        metadata { code 'api/Mcp/**' }
+      }
+      icalV1 = interface 'Calendar feed v1' 'iCal; replaced by the REST API, removed in 2027' {
+        #deprecated
+        metadata { code 'api/Ical/**' }
+      }
+      payHook = interface 'Payment webhook' 'Signed callbacks from the provider' {
+        #q-security #cwe-693
+        metadata { code 'api/Webhook/**' }
+      }
+      signIn = interface 'Owner sign-in' 'Password and second factor; session cookie for the console' {
+        #q-security #cwe-284
+        metadata { code 'api/SignIn/**' }
+      }
+      // Jobs call the API through commands, so each owner changes its own data (one writer).
+      ops = interface 'Operations commands' 'Command-line commands that jobs run' {
+        #q-upkeep
+        metadata { code 'api/Cli/**' }
+      }
+
+      booking = featureComponent 'Booking' 'Checks dates, holds the room' {
+        #cwe-682 #cwe-697 #iso-functional-suitability
+        metadata {
+          code 'api/Booking/**'
+          iso 'functional-suitability.correctness'
+        }
+      }
+      pay = featureComponent 'Payment' 'Charges the card once per booking' {
+        #q-reliability #q-security #cwe-664 #iso-reliability #iso-security
+        metadata {
+          code 'api/Payment/**'
+          idempotent 'idempotency key = booking id'
+          iso 'reliability.faultlessness, security.integrity, security.non-repudiation'
+        }
+      }
+      auth = supportComponent 'Accounts and access' {
+        #q-security #cwe-284 #iso-security
+        metadata {
+          code 'api/Account/**'
+          iso 'security.authenticity, security.confidentiality, security.accountability'
+        }
+      }
+      inputGuard = supportComponent 'Input checks' 'Escaping, nonces, rate limits' {
+        #q-security #cwe-707 #cwe-693 #iso-security
+        metadata {
+          code 'api/InputGuard/**'
+          iso 'security.resistance, security.integrity'
+        }
+      }
+      aiChat = featureComponent 'AI chat' 'Answers questions; refuses some; hands off to the owner' {
+        #q-security #q-cost #x-ai-handoff #iso-safety
+        metadata {
+          code 'api/AiChat/**'
+          refuses 'medical and legal advice; prices it cannot confirm'
+          capacity '200 questions per day'
+          goal 'why.goalCheap'
+          verify 'unit test: question 201 of the day gets a polite refusal'
+          iso 'safety.risk-identification, safety.hazard-warning, safety.fail-safe'
+        }
+      }
+      // It owns no data: it asks each owner for the guest's data, so each owner keeps one writer.
+      myData = featureComponent 'My data' 'Shows, exports, and deletes the data of one guest' {
+        #q-security
+        metadata { code 'api/MyData/**' }
+      }
+    }
+
+    db = store 'Database' 'MySQL' {
+      #q-reliability #q-speed #iso-reliability
+      metadata {
+        speed '4S Skip: InnoDB buffer pool; Shift how: indexes, no N+1 queries'
+        iso 'reliability.recoverability'
+      }
+    }
+    files = store 'File store' 'Photos and uploads' {
+      #q-security
+    }
+    pageCache = store 'Page cache' {
+      #q-speed #q-reliability #x-page-cache #cache
+      metadata { speed '4S Skip: whole-page cache for anonymous visits' }
+    }
+    analytics = store 'Analytics' {
+      #q-upkeep
+    }
+    mailQueue = queue 'Mail queue' {
+      #q-reliability #q-speed
+      metadata { speed '4S Shift when: send email later, off the request path' }
+    }
+
+    // Operations parts: they exist for Reliability and Upkeep, and they are real boxes
+    mailer = job 'Mail sender' 'Retries 3 times, then alerts' {
+      #q-reliability #cwe-703
+    }
+    backup = job 'Backup' 'Daily dump, copy offsite' {
+      #q-reliability #q-upkeep #iso-reliability
+      metadata {
+        schedule '0 2 * * *'  // daily 02:00, low traffic, before the Tuesday maintenance window
+        verify 'monthly restore drill into staging'
+        iso 'reliability.recoverability'
+      }
+    }
+    cleanup = job 'Old-data cleanup' 'Asks each owner to delete its data past retention' {
+      #q-upkeep #q-cost #q-security
+      metadata { schedule '0 4 * * 0' }  // Sunday 04:00
+    }
+    // The owner's entry point, so it is an interface, like html for guests and mcp for AI agents.
+    console = interface 'Owner console' 'One place for the operations the owner runs' {
+      #q-upkeep
+      metadata { fanOut '8: it is the hub for every owner operation' }
+    }
+    monitor = monitor 'Monitor' 'Uptime, 5xx rate, slow pages, disk, memory' {
+      #q-reliability #q-speed #iso-reliability #iso-maintainability
+      metadata {
+        schedule '* * * * *'  // checks every minute
+        signals 'RED per service (rate, errors, duration); USE per node (utilization, saturation, errors); four golden signals; long runs: memory and disk growth per day'
+        fieldData 'Core Web Vitals from real users: LCP, INP, CLS'
+        alerts 'site down 2 minutes; 5xx over 1%; disk over 80%; backup missing; memory grows over 5% a day for 3 days; temp files over 1 GB'
+        iso 'reliability.availability, maintainability.analysability'
+      }
+    }
+  }
+
+  // ---- how parts call each other ----
+  guest -> edge 'all traffic goes through' { #q-speed #q-security }
+  searchBot -> edge 'crawls' { #q-reach }
+  aiCrawler -> edge 'crawls' { #q-reach #q-cost }
+  otherBot -> edge 'blocked or rate-limited' { #q-security }
+  edge -> site.web.html 'cache miss' { #x-page-cache }
+  edge -> site.web.machineFiles 'serves' { #q-reach }
+  social -> site.web.pages.htmlHead.previewTags 'reads link previews' { #q-reach }
+  searchBot -> site.web.pages.htmlHead.searchTags 'reads titles, descriptions, canonical, hreflang' { #q-reach }
+  searchBot -> site.web.pages.htmlHead.structuredData 'reads schema.org data' { #q-reach }
+  searchBot -> site.web.machineFiles 'reads robots.txt, sitemap.xml' { #q-reach }
+  aiCrawler -> site.web.machineFiles 'reads robots.txt, llms.txt' { #q-reach }
+  aiCrawler -> site.web.pages.htmlHead.structuredData 'reads schema.org data' { #q-reach }
+  aiAgent -> site.api.mcp 'searches rooms' { #q-reach }
+  payment -> site.api.payHook 'payment result' { #q-security }
+
+  site.web.html -> site.web.pages 'renders'
+  site.web.html -> site.web.bookingForm 'renders'
+  site.web.html -> site.web.chatWidget 'renders'
+  site.web.pages -> site.pageCache 'reads, fills' { #x-page-cache }
+  site.web.bookingForm -> site.api.rest 'submits'
+  site.web.chatWidget -> site.api.rest 'asks'
+  site.api.rest -> site.api.inputGuard 'checks every request' { #q-security }
+  site.api.rest -> site.api.auth 'checks session and role' { #q-security }
+  site.api.mcp -> site.api.auth 'checks the agent key' { #q-security }
+  site.console -> site.api.signIn 'owner signs in' { #q-security }
+  site.api.signIn -> site.api.auth 'checks password and second factor' { #q-security }
+  site.api.rest -> site.api.booking 'routes'
+  site.api.rest -> site.api.aiChat 'routes'
+  site.api.mcp -> site.api.booking 'reads free rooms'
+  site.api.payHook -> site.api.pay 'confirms'
+  site.api.booking -> site.api.pay 'charges'
+  site.api.booking -> site.db 'reads, writes'
+  site.api.auth -> site.db 'reads, writes guests'
+  site.api.pay -> site.db 'writes payment references'
+  site.api.aiChat -> site.db 'writes chat logs'
+  site.api.pay -> payment 'charge with idempotency key' { #q-reliability #cwe-664 #data-personal }
+  site.api.aiChat -> llm 'asks' { #q-cost #data-personal }
+  site.api.aiChat -[async]-> site.mailQueue 'hands off to the owner' { #x-ai-handoff }
+  site.api.booking -[async]-> site.mailQueue 'confirmation'
+  site.mailer -[async]-> site.mailQueue 'takes'
+  site.mailer -> email 'sends' { #data-personal }
+  site.mailer -> pager 'alerts after 3 failures' { #q-reliability }
+  site.backup -> site.db 'dumps' { #read }
+  site.backup -> offsite 'copies' { #q-reliability #data-personal }
+  site.cleanup -> site.api.ops 'purge data past retention'
+  site.api.ops -> site.api.booking 'purge old bookings'
+  site.api.ops -> site.api.auth 'purge old guests'
+  site.api.ops -> site.api.aiChat 'purge old chat logs'
+  site.web -> site.analytics 'records visits'
+  site.web.html -> site.web.myDataForm 'renders'
+  site.web.myDataForm -> site.api.rest 'requests'
+  site.api.rest -> site.api.myData 'routes'
+  site.api.myData -> site.api.auth 'checks the emailed sign-in link'
+  site.api.myData -> site.api.booking 'exports, anonymizes bookings'
+  site.api.myData -> site.api.aiChat 'exports, deletes chat logs'
+  site.api.myData -[async]-> site.mailQueue 'sign-in link, export file'
+  site.web.admin -> site.web.media 'uploads photos'
+  site.web.media -> site.files 'writes, resizes'
+  site.monitor -> site.web.html 'checks every minute'
+  site.monitor -> pager 'alerts' { #q-reliability }
+  owner -[operates]-> site.console 'runs operations'
+  site.console -> site.backup 'starts, restores'
+  site.console -> site.pageCache 'clears'
+  site.console -> site.web 'restarts by hand' { #q-reliability }
+  site.console -> site.api 'restarts by hand' { #q-reliability }
+  site.console -> delivery.ci 'rolls back the release' { #q-reliability }
+  site.console -> site.mailQueue 'owner replies to the guest'
+  site.console -> site.web.admin 'uploads photos'
+
+  // ---- which parts deliver which use cases (leaf use cases only; a parent is realized through its children) ----
+  site.web.pages -[realizes]-> offer.discover.browse
+  site.web.pages.htmlHead.previewTags -[realizes]-> offer.discover.share
+  site.web.bookingForm -[realizes]-> offer.book.bookPay.pickDates
+  site.api.booking -[realizes]-> offer.book.bookPay.holdRoom
+  site.api.pay -[realizes]-> offer.book.bookPay.payOnce
+  site.api.booking -[realizes]-> offer.book.cancel
+  site.web.chatWidget -[realizes]-> offer.ask.askAi
+  site.api.aiChat -[realizes]-> offer.ask.askAi
+  site.mailer -[realizes]-> offer.ask.handoff
+  site.console -[realizes]-> offer.run.answer
+  site.web.machineFiles -[realizes]-> offer.machine.index
+  site.web.pages.htmlHead.searchTags -[realizes]-> offer.machine.index
+  site.web.pages.htmlHead.structuredData -[realizes]-> offer.machine.index
+  site.api.mcp -[realizes]-> offer.machine.agentSearch
+  site.web.myDataForm -[realizes]-> offer.myData.see
+  site.web.myDataForm -[realizes]-> offer.myData.exportData
+  site.web.myDataForm -[realizes]-> offer.myData.erase
+  site.api.myData -[realizes]-> offer.myData.see
+  site.api.myData -[realizes]-> offer.myData.exportData
+  site.api.myData -[realizes]-> offer.myData.erase
+  site.web.media -[realizes]-> offer.run.photos
+  site.console -[realizes]-> offer.run.operate.backUp
+  site.backup -[realizes]-> offer.run.operate.backUp
+  site.console -[realizes]-> offer.run.operate.restore
+  site.backup -[realizes]-> offer.run.operate.restore
+  site.console -[realizes]-> offer.run.operate.clearCache
+  site.console -[realizes]-> offer.run.operate.restart
+  site.console -[realizes]-> offer.run.operate.rollBack
+  delivery.ci -[realizes]-> offer.run.operate.rollBack
+}

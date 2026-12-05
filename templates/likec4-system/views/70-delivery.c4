@@ -1,0 +1,10 @@
+// Delivery viewpoint (4+1 development; arc42 sections 5 and 8).
+
+views {
+  view development of delivery {
+    title 'arc42 5 / 8 · 4+1 development · Delivery'
+    description 'Single source of truth, rules in code and hooks, tests, deploy and rollback.'
+    include *, delivery.*
+    exclude why
+  }
+}

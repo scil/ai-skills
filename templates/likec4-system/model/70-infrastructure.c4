@@ -1,0 +1,63 @@
+// Infrastructure layer: where things run (ArchiMate technology; 4+1 physical, called operations
+// here; C4 deployment; arc42 section 7). `deployment` below is the LikeC4 keyword.
+// Hardware stack, capacity, maintenance windows and cost live on the nodes.
+
+deployment {
+  environment prod 'Production' {
+    zone main 'Main region' {
+      vps = node 'VPS' '2 vCPU, 4 GB RAM, 80 GB SSD, Ubuntu 24.04' {
+        #q-cost #q-reliability
+        metadata {
+          cost '12 USD per month'
+          capacity '300 concurrent guests at p95 under 1 s'
+          goal 'why.goalFast'
+          verify 'delivery.load: load/site.k6.js on a production-size server, before each upgrade'
+          memory '4 GB; PHP-FPM 8 workers'
+          storage '80 GB SSD; alert at 80%'
+          bandwidth '2 TB per month included'
+          // maintenance: when the node may go down for patches and restarts (day HH:MM-HH:MM, local).
+          // It is a time slot, not a function: delivery.iac does the work on its schedule.
+          maintenance 'Tue 03:00-04:00'
+          // restart: what happens with no human. A restart by hand is a console edge.
+          restart 'systemd restarts a failed service; the site comes back after a reboot'
+          upgrade 'OS patches weekly via Ansible'
+        }
+        instanceOf site.web
+        instanceOf site.api
+        instanceOf site.db
+        instanceOf site.files
+        instanceOf site.pageCache
+        instanceOf site.analytics
+        instanceOf site.mailQueue
+        instanceOf site.mailer
+        instanceOf site.backup
+        instanceOf site.cleanup
+        instanceOf site.console
+      }
+      watch = node 'Monitoring service' {
+        #q-reliability
+        metadata { cost 'free tier' }
+        instanceOf site.monitor
+      }
+    }
+    zone second 'Second region' {
+      bucket = node 'Backup bucket' {
+        #q-reliability #q-cost
+        instanceOf offsite
+      }
+    }
+  }
+
+  environment staging 'Staging' {
+    vpsStaging = node 'VPS, smaller' '1 vCPU, 1 GB RAM' {
+      #q-cost #q-upkeep
+      metadata {
+        cost '5 USD per month'
+        purpose 'e2e tests, restore drills, upgrade trials'
+      }
+      instanceOf site.web
+      instanceOf site.api
+      instanceOf site.db
+    }
+  }
+}
