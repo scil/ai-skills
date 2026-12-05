@@ -49,6 +49,14 @@ model {
           idempotent 'file hash: an upload of the same file again is skipped'
         }
       }
+      // Jobs reach web parts through commands, like site.api.ops for the API.
+      cli = interface 'WP-CLI commands' 'Commands that jobs run' {
+        #q-upkeep
+        metadata {
+          code 'web/cli/**'
+          idempotent 'by nature: each purge deletes photos past their retention'
+        }
+      }
       pages = featureComponent 'Public pages' 'Rooms, prices, map, FAQ, language and currency switch' {
         #q-speed #x-page-cache #iso-functional-suitability #iso-interaction-capability #iso-performance-efficiency
         metadata {
@@ -300,6 +308,8 @@ model {
   site.backupJob -> site.mainDb 'dumps' { #read }
   site.backupJob -> offsite 'copies' { #q-reliability #data-personal }
   site.cleanupJob -> site.api.ops 'purge data past retention'
+  site.cleanupJob -> site.web.cli 'purge expired guest photos'
+  site.web.cli -> site.web.media 'purge expired photos'
   site.api.ops -> site.api.booking 'purge old bookings'
   site.api.ops -> site.api.auth 'purge old guests'
   site.api.ops -> site.api.aiChat 'purge old chat logs'

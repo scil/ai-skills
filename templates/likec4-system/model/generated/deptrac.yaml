@@ -100,6 +100,8 @@ deptrac:
             - type: directory
               value: 'web/chat-widget/.*'
             - type: directory
+              value: 'web/cli/.*'
+            - type: directory
               value: 'web/public/.*'
             - type: directory
               value: 'web/machine/.*'
@@ -123,6 +125,10 @@ deptrac:
       collectors:
         - type: directory
           value: 'web/chat-widget/.*'
+    - name: site.web.cli
+      collectors:
+        - type: directory
+          value: 'web/cli/.*'
     - name: site.web.html
       collectors:
         - type: directory
@@ -198,6 +204,7 @@ deptrac:
       - site.web.admin
       - site.web.bookingForm
       - site.web.chatWidget
+      - site.web.cli
       - site.web.html
       - site.web.machineFiles
       - site.web.media
@@ -208,6 +215,8 @@ deptrac:
       - site.web.media
     site.web.bookingForm: ~
     site.web.chatWidget: ~
+    site.web.cli:
+      - site.web.media
     site.web.html:
       - site.web.bookingForm
       - site.web.chatWidget

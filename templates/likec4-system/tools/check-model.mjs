@@ -24,6 +24,7 @@
 //      the `maintenance` window (Tue 03:00-04:00) of a node it is deployed on; each element
 //      or node with `capacity` has `verify` and a `goal` that names a goal element;
 //      the id of a job, queue, store, monitor or entity ends in its kind suffix (SUFFIX below);
+//      each id in a `see` key names an element;
 //   5. warnings (reason to exist): a `supportComponent` part that nothing calls; a `job` with no
 //      `schedule` and no caller or queue link. Early designs often have such gaps.
 //      Warnings (design signals, a partial test of modularity and one source of truth):
@@ -32,7 +33,9 @@
 //        edge is #read or the store is #cache); an owner with no call edge to its entity's
 //        primary store; more than 7 call targets (a part may accept more with `fanOut`);
 //        a #data-personal entity with no `subject` person; an external that receives a
-//        #data-personal edge with no `dpa`; a write entry point with no `idempotent`.
+//        #data-personal edge with no `dpa`; a #data-personal entity with no `retention`;
+//        an entity with `retention` whose owner no job reaches through call edges (nothing
+//        purges it); a write entry point with no `idempotent`.
 //        A write entry point is an `interface` or a `job` from which a chain of calls reaches
 //        a side effect: a write to a store (not #read, not #cache), a message put on a queue,
 //        or a call to an external. The chain does not follow #read edges, and it stops at
@@ -183,6 +186,13 @@ for (const e of elements) {
   }
 }
 
+// `see` names elements that hold a fact this one follows; each id must exist
+for (const x of [...elements, ...relations]) {
+  const v = meta(x).see;
+  if (v === undefined) continue;
+  for (const id of String(v).split(/[\s,]+/).filter(Boolean)) if (!byId.has(id)) fail(`${x.id}: see '${id}' is not an element`);
+}
+
 // a kind suffix on ids whose plain noun could mean something in another layer
 // (the job `backupJob`, not `backup`, next to the use case `backUp`)
 const SUFFIX = { job: ["Job"], queue: ["Queue"], store: ["Store", "Db", "Cache"], monitor: ["Monitor"], entity: ["Rec"] };
@@ -325,6 +335,28 @@ for (const e of elements) {
 }
 for (const r of relations) {
   if (tagged(r, "data-personal") && r.target.kind === "external" && !meta(r.target).dpa) warn(`processor with no dpa: ${r.target.id} receives personal data from ${r.source.id}`);
+}
+
+// retention: personal data has a time limit, and some job reaches the owner that purges it
+const STOP_REACH = new Set(["external", ...OUTSIDE]);
+const reachedFrom = (start) => {
+  const seen = new Set([start]);
+  const todo = [start];
+  while (todo.length) {
+    const id = todo.shift();
+    for (const r of calls) if (r.source.id === id && !seen.has(r.target.id) && !STOP_REACH.has(r.target.kind)) { seen.add(r.target.id); todo.push(r.target.id); }
+  }
+  return seen;
+};
+const fromJobs = new Set(elements.filter((e) => e.kind === "job").flatMap((j) => [...reachedFrom(j.id)]));
+for (const e of elements) {
+  if (e.kind !== "entity") continue;
+  const m = meta(e);
+  if (tagged(e, "data-personal") && !m.retention) warn(`#data-personal entity has no retention (how long it is kept): ${e.id}`);
+  if (!m.retention) continue;
+  for (const o of incoming(e.id, "owns")) {
+    if (![...fromJobs].some((id) => within(id, o.source.id))) warn(`${e.id} has a retention, but no job reaches its owner ${o.source.id} to purge it`);
+  }
 }
 
 // idempotency at each write entry point: a retry, a double click or a redelivered message arrives there

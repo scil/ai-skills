@@ -38,6 +38,7 @@ model {
       metadata {
         subject 'guest'
         privacy 'no faces of children; guest photos only with consent'
+        retention 'room photos until replaced; guest photos 2 years, or at once when consent is withdrawn'
         iso 'safety.operational-constraint'
       }
     }
@@ -54,7 +55,7 @@ model {
     }
     visitStatsRec = entity 'Visit statistics' {
       #q-upkeep
-      metadata { rule 'test and bot traffic excluded from counts' }
+      metadata { rule 'counts exclude test and bot traffic; e2e tests run on staging and never reach production' }
     }
   }
 

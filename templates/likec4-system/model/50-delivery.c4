@@ -16,7 +16,7 @@ model {
     e2e = devtool 'E2E tests' 'Main journeys, with screenshots' {
       #q-upkeep #iso-maintainability
       metadata {
-        rule 'tests run against staging; they never disturb production or its statistics'
+        see 'data.visitStatsRec'  // its rule: tests run on staging, so the visit counts stay true
         iso 'maintainability.testability'
       }
     }

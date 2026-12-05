@@ -84,7 +84,10 @@ Core from the quality-dimensions note is not a tag. It is the structure itself. 
 | `flow` | use cases | The dynamic views that show it |
 | `verify` | use cases, parts, decisions | The test or check that proves it |
 | `iso` | any element | ISO/IEC 25010:2023 sub-characteristics it is evidence for |
-| `fields`, `retention`, `privacy`, `rule` | entities | Content and data rules |
+| `fields`, `privacy` | entities | Content and privacy rules |
+| `retention` | entities | How long the data is kept. Every `#data-personal` entity needs one, and a `job` must reach the entity's owner through call edges, so that something purges it. |
+| `rule` | any element | A constraint in plain text that the element keeps. Write each fact once: another element that follows it names the first one with `see`. |
+| `see` | any element | Ids of the elements that hold a fact this one follows, comma-separated. The check fails on an id that does not exist. |
 | `maintenance` | nodes | The time slot when the node may go down, as `Tue 03:00-04:00`. It is not a function: the tool that patches (`delivery.iac`) has a `schedule` inside it. |
 | `restart` | nodes | What happens with no human (for example, systemd restarts a failed service). A restart by hand is an edge from the console. |
 | `capacity`, `goal` | parts, nodes | The most load it accepts, and the id of the goal that needs that number (for example `why.goalFast`). The check requires `goal` and `verify` with every `capacity`. |
@@ -160,8 +163,8 @@ The set is built to be cut down. Remove whole pieces, then let the check find th
 1. The files load with no errors.
 2. Every element kind, relationship kind and tag in `spec/` is used at least once.
 3. All 40 ISO/IEC 25010 sub-characteristics have evidence, and every `iso` value is a real sub-characteristic.
-4. Rules 6, 9, 10, 11, 17 and the inbound part of 14 hold, every `schedule` is a cron expression, every `capacity` has a `verify` and a real `goal`, no scheduled run of a deployed part falls inside a `maintenance` window of its node, every `featureComponent` realizes a use case, and every bot has a valid `access` value.
-5. It warns about a `supportComponent` part that nothing calls and a `job` with no schedule, caller or queue. It also warns about design signals: a call into another container that is not an interface, a call cycle, a call that writes a store where the caller owns no entity, an owner with no call edge to its primary store, a part with more than 7 call targets, a `#data-personal` entity with no `subject` person, a processor with no `dpa`, and a write entry point with no `idempotent` (rule 18). A warning does not fail the check, because early designs often have such gaps.
+4. Rules 6, 9, 10, 11, 17 and the inbound part of 14 hold, every id in a `see` key names an element, every `schedule` is a cron expression, every `capacity` has a `verify` and a real `goal`, no scheduled run of a deployed part falls inside a `maintenance` window of its node, every `featureComponent` realizes a use case, and every bot has a valid `access` value.
+5. It warns about a `supportComponent` part that nothing calls and a `job` with no schedule, caller or queue. It also warns about design signals: a call into another container that is not an interface, a call cycle, a call that writes a store where the caller owns no entity, an owner with no call edge to its primary store, a part with more than 7 call targets, a `#data-personal` entity with no `subject` person, a processor with no `dpa`, a `#data-personal` entity with no `retention`, an entity with `retention` whose owner no `job` reaches (nothing purges it), and a write entry point with no `idempotent` (rule 18). A warning does not fail the check, because early designs often have such gaps.
 6. `model/generated/supports.c4` equals the derived `supports` edges (rule 13), and every `flow` names a dynamic view. It warns about a flow step with no model relationship, and about a use case with no flow whose parts also realize other use cases.
 7. No two `code` globs overlap, except a part and a part inside it, and `model/generated/deptrac.yaml` equals the configuration derived from the globs and the call edges (rule 16). Each part with `code` is a deptrac layer. A layer may depend on the layers it calls inside the same container, and on the layers nested inside it. A call between containers goes over the network, so it allows no code dependency.
 
