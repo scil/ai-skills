@@ -177,21 +177,21 @@ model {
       }
     }
 
-    db = store 'Database' 'MySQL' {
+    mainDb = store 'Database' 'MySQL' {
       #q-reliability #q-speed #iso-reliability
       metadata {
         speed '4S Skip: InnoDB buffer pool; Shift how: indexes, no N+1 queries'
         iso 'reliability.recoverability'
       }
     }
-    files = store 'File store' 'Photos and uploads' {
+    fileStore = store 'File store' 'Photos and uploads' {
       #q-security
     }
     pageCache = store 'Page cache' {
       #q-speed #q-reliability #x-page-cache #cache
       metadata { speed '4S Skip: whole-page cache for anonymous visits' }
     }
-    analytics = store 'Analytics' {
+    analyticsStore = store 'Analytics' {
       #q-upkeep
     }
     mailQueue = queue 'Mail queue' {
@@ -200,10 +200,10 @@ model {
     }
 
     // Operations parts: they exist for Reliability and Upkeep, and they are real boxes
-    mailer = job 'Mail sender' 'Retries 3 times, then alerts' {
+    mailJob = job 'Mail sender' 'Retries 3 times, then alerts' {
       #q-reliability #cwe-703
     }
-    backup = job 'Backup' 'Daily dump, copy offsite' {
+    backupJob = job 'Backup' 'Daily dump, copy offsite' {
       #q-reliability #q-upkeep #iso-reliability
       metadata {
         schedule '0 2 * * *'  // daily 02:00, low traffic, before the Tuesday maintenance window
@@ -211,7 +211,7 @@ model {
         iso 'reliability.recoverability'
       }
     }
-    cleanup = job 'Old-data cleanup' 'Asks each owner to delete its data past retention' {
+    cleanupJob = job 'Old-data cleanup' 'Asks each owner to delete its data past retention' {
       #q-upkeep #q-cost #q-security
       metadata { schedule '0 4 * * 0' }  // Sunday 04:00
     }
@@ -220,7 +220,7 @@ model {
       #q-upkeep
       metadata { fanOut '8: it is the hub for every owner operation' }
     }
-    monitor = monitor 'Monitor' 'Uptime, 5xx rate, slow pages, disk, memory' {
+    siteMonitor = monitor 'Monitor' 'Uptime, 5xx rate, slow pages, disk, memory' {
       #q-reliability #q-speed #iso-reliability #iso-maintainability
       metadata {
         schedule '* * * * *'  // checks every minute
@@ -264,24 +264,24 @@ model {
   site.api.mcp -> site.api.booking 'reads free rooms'
   site.api.payHook -> site.api.pay 'confirms'
   site.api.booking -> site.api.pay 'charges'
-  site.api.booking -> site.db 'reads, writes'
-  site.api.auth -> site.db 'reads, writes guests'
-  site.api.pay -> site.db 'writes payment references'
-  site.api.aiChat -> site.db 'writes chat logs'
+  site.api.booking -> site.mainDb 'reads, writes'
+  site.api.auth -> site.mainDb 'reads, writes guests'
+  site.api.pay -> site.mainDb 'writes payment references'
+  site.api.aiChat -> site.mainDb 'writes chat logs'
   site.api.pay -> payment 'charge with idempotency key' { #q-reliability #cwe-664 #data-personal }
   site.api.aiChat -> llm 'asks' { #q-cost #data-personal }
   site.api.aiChat -[async]-> site.mailQueue 'hands off to the owner' { #x-ai-handoff }
   site.api.booking -[async]-> site.mailQueue 'confirmation'
-  site.mailer -[async]-> site.mailQueue 'takes'
-  site.mailer -> email 'sends' { #data-personal }
-  site.mailer -> pager 'alerts after 3 failures' { #q-reliability }
-  site.backup -> site.db 'dumps' { #read }
-  site.backup -> offsite 'copies' { #q-reliability #data-personal }
-  site.cleanup -> site.api.ops 'purge data past retention'
+  site.mailJob -[async]-> site.mailQueue 'takes'
+  site.mailJob -> email 'sends' { #data-personal }
+  site.mailJob -> pager 'alerts after 3 failures' { #q-reliability }
+  site.backupJob -> site.mainDb 'dumps' { #read }
+  site.backupJob -> offsite 'copies' { #q-reliability #data-personal }
+  site.cleanupJob -> site.api.ops 'purge data past retention'
   site.api.ops -> site.api.booking 'purge old bookings'
   site.api.ops -> site.api.auth 'purge old guests'
   site.api.ops -> site.api.aiChat 'purge old chat logs'
-  site.web -> site.analytics 'records visits'
+  site.web -> site.analyticsStore 'records visits'
   site.web.html -> site.web.myDataForm 'renders'
   site.web.myDataForm -> site.api.rest 'requests'
   site.api.rest -> site.api.myData 'routes'
@@ -290,11 +290,11 @@ model {
   site.api.myData -> site.api.aiChat 'exports, deletes chat logs'
   site.api.myData -[async]-> site.mailQueue 'sign-in link, export file'
   site.web.admin -> site.web.media 'uploads photos'
-  site.web.media -> site.files 'writes, resizes'
-  site.monitor -> site.web.html 'checks every minute'
-  site.monitor -> pager 'alerts' { #q-reliability }
+  site.web.media -> site.fileStore 'writes, resizes'
+  site.siteMonitor -> site.web.html 'checks every minute'
+  site.siteMonitor -> pager 'alerts' { #q-reliability }
   owner -[operates]-> site.console 'runs operations'
-  site.console -> site.backup 'starts, restores'
+  site.console -> site.backupJob 'starts, restores'
   site.console -> site.pageCache 'clears'
   site.console -> site.web 'restarts by hand' { #q-reliability }
   site.console -> site.api 'restarts by hand' { #q-reliability }
@@ -311,7 +311,7 @@ model {
   site.api.booking -[realizes]-> offer.book.cancel
   site.web.chatWidget -[realizes]-> offer.ask.askAi
   site.api.aiChat -[realizes]-> offer.ask.askAi
-  site.mailer -[realizes]-> offer.ask.handoff
+  site.mailJob -[realizes]-> offer.ask.handoff
   site.console -[realizes]-> offer.run.answer
   site.web.machineFiles -[realizes]-> offer.machine.index
   site.web.pages.htmlHead.searchTags -[realizes]-> offer.machine.index
@@ -325,9 +325,9 @@ model {
   site.api.myData -[realizes]-> offer.myData.erase
   site.web.media -[realizes]-> offer.run.photos
   site.console -[realizes]-> offer.run.operate.backUp
-  site.backup -[realizes]-> offer.run.operate.backUp
+  site.backupJob -[realizes]-> offer.run.operate.backUp
   site.console -[realizes]-> offer.run.operate.restore
-  site.backup -[realizes]-> offer.run.operate.restore
+  site.backupJob -[realizes]-> offer.run.operate.restore
   site.console -[realizes]-> offer.run.operate.clearCache
   site.console -[realizes]-> offer.run.operate.restart
   site.console -[realizes]-> offer.run.operate.rollBack

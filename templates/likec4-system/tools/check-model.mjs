@@ -23,6 +23,7 @@
 //      every `schedule` is a cron expression; no scheduled run of a deployed part falls inside
 //      the `maintenance` window (Tue 03:00-04:00) of a node it is deployed on; each element
 //      or node with `capacity` has `verify` and a `goal` that names a goal element;
+//      the id of a job, queue, store, monitor or entity ends in its kind suffix (SUFFIX below);
 //   5. warnings (reason to exist): a `supportComponent` part that nothing calls; a `job` with no
 //      `schedule` and no caller or queue link. Early designs often have such gaps.
 //      Warnings (design signals, a partial test of modularity and one source of truth):
@@ -175,6 +176,15 @@ for (const e of elements) {
     if (!m.mitigation) fail(`risk ${e.id}: no mitigation`);
     if (!outgoing(e.id, "threatens").length) fail(`risk ${e.id}: no threatens`);
   }
+}
+
+// a kind suffix on ids whose plain noun could mean something in another layer
+// (the job `backupJob`, not `backup`, next to the use case `backUp`)
+const SUFFIX = { job: ["Job"], queue: ["Queue"], store: ["Store", "Db", "Cache"], monitor: ["Monitor"], entity: ["Rec"] };
+for (const e of elements) {
+  const ends = SUFFIX[e.kind];
+  const name = e.id.split(".").pop();
+  if (ends && !ends.some((s) => name.endsWith(s) && name.length > s.length)) fail(`${e.id}: a ${e.kind} id ends in ${ends.join(" or ")}`);
 }
 
 // schedules are cron expressions; no run falls inside a maintenance window

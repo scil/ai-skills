@@ -51,9 +51,9 @@ Core has no tag. It is the structure itself.
 |---|---|
 | Caching: do not cache what must not be cached (no page cache after login at the CDN) | principle `why.cacheSafe`, decision `why.decEdgeCache`, key `rule` on `data.cachedPageRec`, tag `x-page-cache`, view `xPageCache` |
 | d/speed laws: Amdahl, theory of constraints, Little, latency versus throughput, memory hierarchy | description of view `qSpeed` |
-| d/speed diagnosis: USE, RED, four golden signals | key `signals` on `site.monitor` |
-| d/speed lab data and field data | key `fieldData` on `site.monitor`, key `measure` on `why.goalFast` |
-| d/speed 4S: Shrink, Skip, Scale, Shift (when, where, how) | key `speed` on `site.web`, `site.db`, `site.pageCache`, `site.mailQueue`, `edge` |
+| d/speed diagnosis: USE, RED, four golden signals | key `signals` on `site.siteMonitor` |
+| d/speed lab data and field data | key `fieldData` on `site.siteMonitor`, key `measure` on `why.goalFast` |
+| d/speed 4S: Shrink, Skip, Scale, Shift (when, where, how) | key `speed` on `site.web`, `site.mainDb`, `site.pageCache`, `site.mailQueue`, `edge` |
 | d/speed web frameworks: RAIL, critical rendering path, Core Web Vitals | description of view `qSpeed`, goal `why.goalFast` |
 | Whole dimension | tag `q-speed`, view `qSpeed` |
 
@@ -61,15 +61,15 @@ Core has no tag. It is the structure itself.
 
 | Note item | Counterpart |
 |---|---|
-| Set times, such as night | key `schedule` (cron) on `site.backup`, `site.cleanup`, `site.monitor`, `delivery.iac`; key `maintenance` on node `vps`; the check fails if a run falls inside the window |
-| Long runs | evidence, not a claim: `site.monitor` signal "memory and disk growth per day" and its alerts (memory grows over 5% a day for 3 days, temp files over 1 GB); log rotation by `delivery.iac` |
+| Set times, such as night | key `schedule` (cron) on `site.backupJob`, `site.cleanupJob`, `site.siteMonitor`, `delivery.iac`; key `maintenance` on node `vps`; the check fails if a run falls inside the window |
+| Long runs | evidence, not a claim: `site.siteMonitor` signal "memory and disk growth per day" and its alerts (memory grows over 5% a day for 3 days, temp files over 1 GB); log rotation by `delivery.iac` |
 | Maintenance | key `maintenance` (time slot) on node `vps`; the patch work is `delivery.iac` with its `schedule` inside the slot |
 | Restart | automatic: key `restart` on node `vps`; by hand: edges `site.console -> site.web`, `site.console -> site.api` |
 | Peak load (the most users it accepts) | key `capacity` on node `vps`, `site.api`, `site.api.aiChat`, each with `goal` and `verify`; element `delivery.load` (load tests) |
-| When it fails: recovery tests | key `verify` on `site.backup`, view `oBackupRestore` |
+| When it fails: recovery tests | key `verify` on `site.backupJob`, view `oBackupRestore` |
 | When it fails: release rollback | key `rollback` on `delivery.ci`, edge `site.console -> delivery.ci`, view `oDeployRollback` |
-| Backup, offsite backup | element `site.backup` (kind `job`), element `offsite`, node `bucket` |
-| Monitoring and alerts | element `site.monitor` (kind `monitor`), element `pager`, key `alerts` |
+| Backup, offsite backup | element `site.backupJob` (kind `job`), element `offsite`, node `bucket` |
+| Monitoring and alerts | element `site.siteMonitor` (kind `monitor`), element `pager`, key `alerts` |
 | Key rule: idempotent | key `idempotent` on `site.api.pay`, decision `why.decChargeOnce`, view `pDoubleCharge` |
 | Important decisions | decision `why.decChargeOnce`, risks `why.riskOneVps`, `why.riskProvider` |
 | Whole dimension | tag `q-reliability`, view `qReliability` |
@@ -94,7 +94,7 @@ Core has no tag. It is the structure itself.
 | Level of modularity | key `code` on each part, generated `model/generated/deptrac.yaml`; check warnings: calls into another container land on an interface, no call cycles, fan-out at most 7; ISO `maintainability.modularity` |
 | Upgrade and patch strategy | key `upgrade` on `delivery.iac` and on node `vps` |
 | Deployment | element `delivery.ci`, key `deploy`, view `oDeployRollback` |
-| Regular cleanup of old data | element `site.cleanup` (kind `job`), key `retention` on entities |
+| Regular cleanup of old data | element `site.cleanupJob` (kind `job`), key `retention` on entities |
 | Console | element `site.console` (an `interface`: the owner's entry point); each operation is a use case under `offer.run.operate` (`backUp`, `restore`, `clearCache`, `restart`, `rollBack`) and a console edge to the part that does it |
 | Tests and docs | elements `delivery.e2e`, `delivery.docs` |
 | Tests do not disturb normal running or statistics | key `rule` on `delivery.e2e` and on `data.visitStatsRec` |
@@ -137,9 +137,9 @@ Sub-characteristic evidence in the example:
 | Performance efficiency | `time-behaviour`: `site.web.pages`. `resource-utilization`: `site.web`. `capacity`: `site.api` |
 | Compatibility | co-existence: `site.web` (plugins). interoperability: `site.web.machineFiles`, `site.web.pages.htmlHead.structuredData`, `searchBot` |
 | Interaction capability | appropriateness-recognizability, self-descriptiveness: `site.web.pages`. learnability, operability, user-error-protection: `site.web.bookingForm`. user-engagement, inclusivity: `site.web`. user-assistance: `site.web.chatWidget`, `guest` |
-| Reliability | faultlessness: `site.api.pay`. availability: `site.monitor`. fault-tolerance: `edge`. recoverability: `site.db`, `site.backup` |
+| Reliability | faultlessness: `site.api.pay`. availability: `site.siteMonitor`. fault-tolerance: `edge`. recoverability: `site.mainDb`, `site.backupJob` |
 | Security | confidentiality, authenticity, accountability: `site.api.auth`. integrity: `site.api.pay`, `site.api.inputGuard`. non-repudiation: `site.api.pay`. resistance: `site.api.inputGuard` |
-| Maintainability | modularity, reusability: `site.api`. analysability: `site.monitor`. modifiability: `delivery.hooks`. testability: `delivery.e2e` |
+| Maintainability | modularity, reusability: `site.api`. analysability: `site.siteMonitor`. modifiability: `delivery.hooks`. testability: `delivery.e2e` |
 | Flexibility | adaptability: `guest`, `site.web`. scalability: `edge`. installability: `delivery.iac`. replaceability: `llm` |
 | Safety | operational-constraint: `data.photoRec`. risk-identification, hazard-warning, fail-safe: `site.api.aiChat`. safe-integration: `llm` |
 
@@ -163,8 +163,8 @@ The note's code-plan-review gates, by view:
 | L4 decision rules, L5 branches | `site.api.booking` (`cwe-691`, `cwe-697`), `site.web.bookingForm` |
 | P1.2 idempotency, P5 multiple effects | key `idempotent`, view `pDoubleCharge` |
 | P2 load, P4 latency | keys `capacity`, `speed`, view `qSpeed` |
-| O1 deletion | `site.cleanup`, key `retention` |
-| O2 batch | jobs `site.backup`, `site.cleanup`, `site.mailer` |
+| O1 deletion | `site.cleanupJob`, key `retention` |
+| O2 batch | jobs `site.backupJob`, `site.cleanupJob`, `site.mailJob` |
 | O3 owner steps (O3.3 console) | `site.console`, the five use cases under `offer.run.operate`, views `oBackupRestore`, `oClearCache`, `oRestart`, `oDeployRollback` |
 | O4 outside content | `edge`, `site.api.inputGuard`, `llm` |
 | D2 checks | `delivery.hooks` |
@@ -182,7 +182,7 @@ The note's code-plan-review gates, by view:
 | 697 incorrect comparison | Core | `site.api.booking` |
 | 435 interaction between entities | Reach, Upkeep | `site.web.machineFiles`, `site.api.mcp` |
 | 664 resource lifetime | Speed, Reliability | `site.api.pay`, `why.decChargeOnce`, relationship to `payment` |
-| 703 exceptional conditions | Reliability | `site.mailer` |
+| 703 exceptional conditions | Reliability | `site.mailJob` |
 | 284 access control | Security | `site.api.auth` |
 | 693 protection mechanism failure | Security | `site.api.inputGuard`, `site.api.payHook`, `otherBot` |
 | 707 neutralization (injection) | Security | `site.api.inputGuard` |

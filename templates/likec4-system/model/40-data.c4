@@ -59,14 +59,14 @@ model {
   }
 
   // Where each entity is kept
-  site.db -[stores]-> data.roomRec
-  site.db -[stores]-> data.guestRec
-  site.db -[stores]-> data.bookingRec
-  site.db -[stores]-> data.paymentRec
-  site.db -[stores]-> data.chatLogRec
-  site.files -[stores]-> data.photoRec
+  site.mainDb -[stores]-> data.roomRec
+  site.mainDb -[stores]-> data.guestRec
+  site.mainDb -[stores]-> data.bookingRec
+  site.mainDb -[stores]-> data.paymentRec
+  site.mainDb -[stores]-> data.chatLogRec
+  site.fileStore -[stores]-> data.photoRec
   site.pageCache -[stores]-> data.cachedPageRec
-  site.analytics -[stores]-> data.visitStatsRec
+  site.analyticsStore -[stores]-> data.visitStatsRec
   offsite -[stores]-> data.bookingRec 'backup copy' { #q-reliability }
 
   // The only part that may change each entity

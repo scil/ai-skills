@@ -23,12 +23,12 @@ views {
   view interfaces {
     title 'arc42 3.2 · Interfaces: every entry point and who calls it'
     include * where kind is interface
-    include guest, owner, searchBot, aiCrawler, edge, social, aiAgent, payment, site.web.bookingForm, site.web.chatWidget, site.web.myDataForm, site.cleanup
+    include guest, owner, searchBot, aiCrawler, edge, social, aiAgent, payment, site.web.bookingForm, site.web.chatWidget, site.web.myDataForm, site.cleanupJob
   }
 
   view operationsParts of site {
     title 'arc42 5 / 8 · Operations parts: jobs, console, monitor'
     include site.*, owner, pager, offsite, email
-    exclude site.web, site.api, site.files
+    exclude site.web, site.api, site.fileStore
   }
 }

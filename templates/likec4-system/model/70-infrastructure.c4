@@ -24,20 +24,20 @@ deployment {
         }
         instanceOf site.web
         instanceOf site.api
-        instanceOf site.db
-        instanceOf site.files
+        instanceOf site.mainDb
+        instanceOf site.fileStore
         instanceOf site.pageCache
-        instanceOf site.analytics
+        instanceOf site.analyticsStore
         instanceOf site.mailQueue
-        instanceOf site.mailer
-        instanceOf site.backup
-        instanceOf site.cleanup
+        instanceOf site.mailJob
+        instanceOf site.backupJob
+        instanceOf site.cleanupJob
         instanceOf site.console
       }
       watch = node 'Monitoring service' {
         #q-reliability
         metadata { cost 'free tier' }
-        instanceOf site.monitor
+        instanceOf site.siteMonitor
       }
     }
     zone second 'Second region' {
@@ -57,7 +57,7 @@ deployment {
       }
       instanceOf site.web
       instanceOf site.api
-      instanceOf site.db
+      instanceOf site.mainDb
     }
   }
 }

@@ -11,12 +11,12 @@ views {
     site.web.pages -> site.pageCache 'fills'
     site.web.bookingForm -> site.api.rest 'submits dates and guest'
     site.api.rest -> site.api.booking 'routes'
-    site.api.booking -> site.db 'holds the room'
+    site.api.booking -> site.mainDb 'holds the room'
     site.api.booking -> site.api.pay 'charges'
     site.api.pay -> payment 'charge with idempotency key'
     payment -> site.api.payHook 'payment result'
     site.api.booking -> site.mailQueue 'confirmation'
-    site.mailer -> email 'sends the confirmation'
+    site.mailJob -> email 'sends the confirmation'
   }
 
   dynamic view pDoubleCharge {
@@ -37,14 +37,14 @@ views {
     site.api.rest -> site.api.aiChat 'routes'
     site.api.aiChat -> llm 'classifies'
     site.api.aiChat -> site.mailQueue 'hands off to the owner'
-    site.mailer -> email 'sends to the owner'
+    site.mailJob -> email 'sends to the owner'
   }
 
   dynamic view sAnswer {
     title 'arc42 6 · 4+1 scenarios · Use case: owner answers a handed-off question'
     owner -> site.console 'opens the handed-off question'
     site.console -> site.mailQueue 'writes the reply'
-    site.mailer -> email 'sends the reply to the guest'
+    site.mailJob -> email 'sends the reply to the guest'
   }
 
   dynamic view sMyData {
@@ -56,7 +56,7 @@ views {
     site.web.myDataForm -> site.api.rest 'asks for a sign-in link'
     site.api.rest -> site.api.myData 'routes'
     site.api.myData -> site.mailQueue 'sign-in link'
-    site.mailer -> email 'sends the link'
+    site.mailJob -> email 'sends the link'
     site.api.myData -> site.api.auth 'checks the link'
     site.api.myData -> site.api.booking 'exports or anonymizes bookings'
     site.api.myData -> site.api.aiChat 'exports or deletes chat logs'
@@ -74,11 +74,11 @@ views {
 
   dynamic view oBackupRestore {
     title 'arc42 6 · 4+1 operations · Backup and restore drill'
-    site.backup -> site.db 'dumps at 03:00'
-    site.backup -> offsite 'copies'
+    site.backupJob -> site.mainDb 'dumps at 03:00'
+    site.backupJob -> offsite 'copies'
     owner -> site.console 'starts restore drill (staging)'
-    site.console -> site.backup 'restores'
-    site.monitor -> pager 'alerts if the backup is missing'
+    site.console -> site.backupJob 'restores'
+    site.siteMonitor -> pager 'alerts if the backup is missing'
   }
 
   dynamic view oClearCache {
@@ -99,7 +99,7 @@ views {
     delivery.hooks -> delivery.repo 'checks the commit'
     delivery.ci -> delivery.e2e 'runs'
     delivery.ci -> site.web 'deploys the release tag'
-    site.monitor -> pager '5xx rate rises'
+    site.siteMonitor -> pager '5xx rate rises'
     delivery.ci -> site.api 'redeploys the previous tag'
   }
 }
